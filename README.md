@@ -1,4 +1,4 @@
-# Jira Test Agent
+# Quality Engineering Core
 
 Electron desktop app with Testing and Self Heal workflows. The current workflows use sample data; Jira, report ingestion, Copilot and Playwright integrations are not connected yet. Self Heal accepts hosted report links from any format, but does not parse them yet.
 
