@@ -1,0 +1,12 @@
+{
+  "name": "jira-test-agent",
+  "version": "0.1.0",
+  "description": "Desktop app: Jira ticket to test scenarios, run with Copilot and Playwright, post evidence back",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}

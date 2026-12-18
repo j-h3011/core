@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jira Test Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F5F0; --surface:#FFFDFC; --surface-2:#F7F8FC; --surface-3:#E9EDF7;
+  --ink:#17233B; --muted:#647189; --line:#DFE3EB;
+  --test:#146D78; --test-soft:#DDF4F1; --heal:#B75736; --heal-soft:#FFF0E8; --ok:#13835C;
+  --test-card-start:#147E95; --test-card-end:#3C49C9; --heal-card-start:#713BA9; --heal-card-end:#C34460;
+  --focus:#555BEB; --button-ink:#FFFFFF; --shadow:0 14px 36px rgba(31,48,77,.09);
+  --shadow-hover:0 26px 56px rgba(31,48,77,.16);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1020; --surface:#111C31; --surface-2:#172540; --surface-3:#22334F;
+    --ink:#EEF3FC; --muted:#A0AEC5; --line:#293953;
+    --test:#68E5D2; --test-soft:#173A42; --heal:#FFA27E; --heal-soft:#402B2C; --ok:#69DCA5;
+    --test-card-start:#10566B; --test-card-end:#2C3F9B; --heal-card-start:#62328C; --heal-card-end:#A33E62;
+    --focus:#ACB4FF; --button-ink:#09111E; --shadow:0 14px 36px rgba(0,0,0,.28);
+    --shadow-hover:0 26px 56px rgba(0,0,0,.48);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A1020; --surface:#111C31; --surface-2:#172540; --surface-3:#22334F;
+  --ink:#EEF3FC; --muted:#A0AEC5; --line:#293953;
+  --test:#68E5D2; --test-soft:#173A42; --heal:#FFA27E; --heal-soft:#402B2C; --ok:#69DCA5;
+  --test-card-start:#10566B; --test-card-end:#2C3F9B; --heal-card-start:#62328C; --heal-card-end:#A33E62;
+  --focus:#ACB4FF; --button-ink:#09111E; --shadow:0 14px 36px rgba(0,0,0,.28);
+  --shadow-hover:0 26px 56px rgba(0,0,0,.48);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 8% 8%,color-mix(in srgb,var(--test) 13%,transparent),transparent 31%),radial-gradient(ellipse at 92% 18%,color-mix(in srgb,var(--heal) 11%,transparent),transparent 27%),var(--bg);color:var(--ink);font:400 16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;transition:background-color .25s,color .25s}
+.wrap{max-width:1060px;margin:0 auto;padding:72px 28px 56px}
+h1,h2{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.55rem,8vw,5.4rem);line-height:.98;font-weight:700;max-width:none;letter-spacing:-.055em}
+.home{text-align:center}
+.eyebrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 22px;color:var(--muted);font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
+.eyebrow-mark{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--test),var(--focus));transform:rotate(45deg);box-shadow:0 0 0 4px var(--test-soft)}
+.eyebrow-divider{width:22px;height:1px;background:var(--line)}
+.hero-accent{background:linear-gradient(100deg,var(--focus),var(--test),var(--heal));background-clip:text;color:transparent}
+.lede{color:var(--muted);margin:20px auto 0;max-width:48ch;font-size:1.1rem}
+.status{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:32px 0 46px;padding:0;list-style:none}
+.status li{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 11px;font-size:.86rem;color:var(--muted);box-shadow:0 2px 6px rgba(20,35,60,.025)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:block;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 15%,transparent)}
+.wrap{position:relative}
+.theme,.settings-link{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:20px;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:.84rem;font-weight:500;box-shadow:var(--shadow);transition:color .18s,border-color .18s,background .18s,transform .18s}
+.theme{right:28px}
+.theme::before{content:"◐";display:inline-block;width:14px;margin-right:7px;vertical-align:-1px;color:var(--focus);font-size:1rem}
+.theme[aria-label^="Switch to light"]::before{content:"☼"}
+.theme:hover,.settings-link:hover{color:var(--ink);border-color:var(--muted);transform:translateY(-1px)}
+.theme:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card{all:unset;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;width:100%;text-align:left;color:#fff;font:inherit;background:linear-gradient(135deg,var(--card-start),var(--card-end));border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:28px;min-height:370px;box-shadow:0 22px 55px color-mix(in srgb,var(--card-end) 22%,transparent);transition:border-color .22s,transform .22s,box-shadow .22s,background .25s}
+.card::before{content:"";position:absolute;z-index:-1;top:-145px;right:-120px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.24),transparent 68%);transition:transform .35s}
+.card:hover::before{transform:scale(1.2)}
+.card>*{position:relative;z-index:1}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.card:focus-visible,.back:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.card.test{--card-start:var(--test-card-start);--card-end:var(--test-card-end);--c:rgba(255,255,255,.96)}
+.card.heal{--card-start:var(--heal-card-start);--card-end:var(--heal-card-end);--c:rgba(255,255,255,.96)}
+.card:hover{border-color:rgba(255,255,255,.52)}
+.art{background:rgba(7,14,39,.2);border:1px solid rgba(255,255,255,.23);border-radius:19px;height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:21px;overflow:hidden;backdrop-filter:blur(8px)}
+.art svg{width:240px;height:104px;overflow:visible}
+.card-meta{display:flex;align-items:center;gap:10px;margin-bottom:9px;color:rgba(255,255,255,.82);font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.card-index{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.14);font-size:.72rem;letter-spacing:0}
+.card h2{font-size:1.9rem;font-weight:700;color:#fff}
+.card p{color:rgba(255,255,255,.82);margin:9px 0 24px;max-width:39ch}
+.go{margin-top:auto;align-self:flex-start;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.42);border-radius:999px;padding:10px 17px;font-weight:500;transition:background .18s,transform .18s}
+.go::after{content:"→";display:inline-block;margin-left:12px;transition:transform .18s}
+.card:hover .go{background:rgba(255,255,255,.25);transform:translateY(-1px)}
+.card:hover .go::after{transform:translateX(3px)}
+/* Testing art: rows tick in on hover */
+.tick{stroke:var(--c);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;stroke-dashoffset:9;transition:stroke-dashoffset .35s}
+.bar{fill:var(--c);opacity:.46}
+.card:hover .tick{stroke-dashoffset:0}
+.card:hover .tick:nth-of-type(2){transition-delay:.15s}
+.card:hover .tick:nth-of-type(3){transition-delay:.3s}
+/* Self Heal art: broken line closes on hover */
+.seg{stroke:var(--c);stroke-width:4;stroke-linecap:round;fill:none;transition:transform .4s}
+.card.heal:hover .l{transform:translateX(9px)}
+.card.heal:hover .r{transform:translateX(-9px)}
+.spark{fill:var(--c);opacity:.5;transition:opacity .3s .35s}
+.card.heal:hover .spark{opacity:1}
+/* skill view */
+.view{display:none}
+.view h1{margin-top:20px;font-size:clamp(2.2rem,5vw,3.35rem);line-height:1.04;letter-spacing:-.02em}
+.back{all:unset;cursor:pointer;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;transition:color .18s,border-color .18s,transform .18s}
+.back:hover{color:var(--ink);border-color:var(--muted);transform:translateX(-2px)}
+.panel{margin-top:28px;background:linear-gradient(145deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:20px;padding:28px;max-width:60ch;color:var(--muted);box-shadow:var(--shadow)}
+body.in-skill .home{display:none}
+body.in-skill .view{display:block}
+
+[hidden]{display:none!important}
+.panel.wide{max-width:none;color:var(--ink)}
+.heal-workspace{display:grid;gap:20px;color:var(--ink)}
+.heal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:24px 26px;background:linear-gradient(135deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.heal-kicker,.heal-section-label{margin:0;color:var(--test);font-size:.72rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase}
+.heal-head h2{margin-top:7px;font-size:1.55rem}
+.heal-head p:not(.heal-kicker){max-width:60ch;margin:7px 0 0;color:var(--muted)}
+.heal-demo{flex:none;padding:7px 11px;border:1px solid var(--heal-soft);border-radius:999px;background:var(--heal-soft);color:var(--heal);font-size:.76rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.heal-report{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:20px;align-items:center;padding:20px 24px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.heal-report h3{margin:4px 0 0;font:500 1rem/1.35 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:0}
+.heal-report-copy p:last-child{margin:6px 0 0;color:var(--muted);font-size:.84rem}
+.heal-report-control .row{margin-top:0}
+.heal-report-control input{background:var(--surface-2)}
+.heal-report-message{min-height:1.4em;margin:8px 0 0;color:var(--muted);font-size:.8rem}
+.heal-report-message.error{color:var(--heal)}
+.heal-report-message.success{color:var(--test)}
+.heal-report-open{display:inline-block;margin-top:3px;color:var(--test);font-size:.82rem;font-weight:500}
+.heal-pipeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.heal-step{display:flex;align-items:center;gap:11px;min-width:0;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.heal-step-number{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:10px;background:var(--surface-3);color:var(--muted);font-size:.8rem;font-weight:500}
+.heal-step.done .heal-step-number{background:var(--test-soft);color:var(--test)}
+.heal-step.active{border-color:color-mix(in srgb,var(--test) 45%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--test) 10%,transparent)}
+.heal-step.active .heal-step-number{background:var(--test);color:var(--button-ink)}
+.heal-step strong,.heal-step small{display:block}
+.heal-step strong{font-size:.88rem}
+.heal-step small{margin-top:1px;color:var(--muted);font-size:.76rem}
+.heal-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.heal-panel{min-width:0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.heal-panel.failure{border-top:3px solid var(--heal)}
+.heal-panel.proposal{border-top:3px solid var(--test)}
+.heal-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+.heal-panel-head h3{margin:3px 0 0;font:500 1.12rem/1.3 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:0}
+.heal-state{flex:none;padding:5px 9px;border-radius:999px;background:var(--heal-soft);color:var(--heal);font-size:.72rem;font-weight:500;text-transform:uppercase}
+.heal-state.suggested{background:var(--test-soft);color:var(--test)}
+.heal-test-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;color:var(--muted);font-size:.82rem}
+.heal-test-meta span{padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.heal-error{padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px}
+.heal-error-label{display:block;margin-bottom:7px;color:var(--heal);font-size:.7rem;font-weight:500;letter-spacing:.1em}
+.heal-error code,.heal-trace,.heal-diff{font:400 .82rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.heal-error code{display:block;overflow-wrap:anywhere;color:var(--ink)}
+.heal-context{margin:13px 0 0;color:var(--muted);font-size:.86rem}
+.heal-context strong{color:var(--ink);font-weight:500}
+.heal-trace{margin:12px 0 0;padding:12px;background:var(--surface-3);border-radius:10px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.heal-detail-toggle{margin-top:12px;padding:0;border:0;background:none;color:var(--test);font:500 .84rem "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.heal-detail-toggle:hover{text-decoration:underline}
+.heal-proposal-summary{margin:0 0 15px;color:var(--muted);font-size:.9rem}
+.heal-proposal-summary strong{color:var(--ink);font-weight:500}
+.heal-diff{overflow:auto;margin:0;padding:13px 0;background:#111827;border:1px solid rgba(255,255,255,.08);border-radius:12px;color:#E5E7EB}
+.heal-diff-line{display:grid;grid-template-columns:25px minmax(0,1fr);gap:9px;padding:3px 13px;white-space:pre}
+.heal-diff-line code{font:inherit}
+.heal-diff-line.removed{background:rgba(248,113,113,.12);color:#FDA4AF}
+.heal-diff-line.added{background:rgba(52,211,153,.12);color:#6EE7B7}
+.heal-scope{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.heal-scope span{padding:5px 9px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:.78rem}
+.heal-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heal-actions .btn{min-width:145px;text-align:center}
+.heal-approval-note{margin:0;color:var(--muted);font-size:.78rem}
+.heal-footnote{margin:0;color:var(--muted);font-size:.8rem;text-align:right}
+.lbl{font-weight:500}
+.row{display:flex;gap:10px;margin-top:8px}
+.row input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;transition:border-color .18s,background .18s}
+.row input:focus-visible,.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;background:var(--test);color:var(--button-ink);border:1px solid transparent;border-radius:11px;padding:10px 18px;font-weight:500;box-shadow:0 4px 12px rgba(8,127,140,.16);transition:filter .18s,transform .18s,background .18s}
+.btn:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.4em;margin:10px 0 0;color:var(--muted)}
+#ticket h2{font-size:1.3rem;margin-top:22px}
+.note{color:var(--muted);margin:4px 0 0}
+.scen{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:8px}
+.scen li{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.scen label{flex:1;cursor:pointer}
+.tag{border-radius:999px;padding:2px 10px;font-size:.8rem;background:var(--test-soft);color:var(--test)}
+.tag.api{background:var(--heal-soft);color:var(--heal)}
+.settings-link{left:28px}
+.settings-link:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover:not(:disabled){background:var(--surface-3);border-color:var(--muted)}
+.grp{background:var(--surface-2);border:1px solid var(--line);border-radius:17px;padding:22px;margin:0 0 18px}
+.grp h2{font-size:1.15rem;margin-bottom:10px}
+.inp{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin-top:6px;transition:border-color .18s,background .18s}
+.inp::placeholder,.row input::placeholder{color:var(--muted);opacity:.75}
+.inp:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.choices{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0}
+.opt{display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
+.files{list-style:none;padding:0;margin:8px 0 14px;color:var(--muted);font-size:.92rem}
+.env{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1.1fr auto;gap:10px;align-items:end;margin:14px 0}
+.fld{min-width:0}
+@media (max-width:720px){
+  .env{grid-template-columns:1fr}
+  .wrap{padding:76px 18px 36px}
+  .theme{right:18px}
+  .settings-link{left:18px}
+  .cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .panel{padding:20px}
+  .grp{padding:18px}
+  .heal-grid{grid-template-columns:1fr}
+  .heal-head{padding:20px}
+  .heal-report{grid-template-columns:1fr;padding:18px}
+}
+@media (max-width:440px){
+  .eyebrow{font-size:.64rem;letter-spacing:.12em;gap:8px}
+  .status{margin:24px 0 30px}
+  .status li{font-size:.8rem;padding:6px 10px}
+  .card{padding:20px;border-radius:20px}
+  .row{flex-wrap:wrap}
+  .row input{flex-basis:100%}
+  .heal-pipeline{grid-template-columns:1fr}
+  .heal-step{padding:11px 13px}
+  .heal-panel{padding:17px}
+  .heal-head{display:block}
+  .heal-demo{display:inline-block;margin-top:14px}
+  .heal-footnote{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <button class="theme" id="theme" type="button"></button>
+  <button class="settings-link" id="settings-link" type="button">Settings</button>
+  <section class="home">
+    <p class="eyebrow"><span class="eyebrow-mark"></span> Copilot workspace <span class="eyebrow-divider"></span> Quality engineering</p>
+    <h1>What would you<br>like to <span class="hero-accent">work on?</span></h1>
+    <p class="lede">Pick a skill and Copilot will take it from there.</p>
+    <ul class="status" aria-label="System status">
+      <li><i></i>Copilot signed in</li>
+      <li><i></i>Jira connected</li>
+      <li><i></i>Browser ready</li>
+    </ul>
+    <div class="cards">
+      <button class="card test" data-skill="testing">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 200 84">
+            <rect class="bar" x="40" y="10" width="140" height="10" rx="5"/>
+            <rect class="bar" x="40" y="37" width="110" height="10" rx="5"/>
+            <rect class="bar" x="40" y="64" width="125" height="10" rx="5"/>
+            <path class="tick" d="M12 15l5 5 9-11"/>
+            <path class="tick" d="M12 42l5 5 9-11"/>
+            <path class="tick" d="M12 69l5 5 9-11"/>
+          </svg>
+        </div>
+        <div class="card-meta"><span class="card-index">01</span> Plan &amp; run</div>
+        <h2>Testing</h2>
+        <p>Paste a Jira ticket, review the UI and API scenarios, then run them in a browser with evidence recorded.</p>
+        <span class="go">Open Testing</span>
+      </button>
+      <button class="card heal" data-skill="self-heal">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 200 84">
+            <path class="seg l" d="M10 42h72"/>
+            <path class="seg r" d="M118 42h72"/>
+            <path class="spark" d="M100 28l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+          </svg>
+        </div>
+        <div class="card-meta"><span class="card-index">02</span> Repair &amp; verify</div>
+        <h2>Self Heal</h2>
+        <p>Point Copilot at failing tests. It finds the cause and proposes a fix for you to approve.</p>
+        <span class="go">Open Self Heal</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="view" aria-live="polite">
+    <button class="back" id="back">Back to home</button>
+    <h1 id="skill-title"></h1>
+    <div class="panel" id="skill-body"></div>
+  </section>
+</main>
+<script src="settings.js"></script>
+<script>
+(function(){
+  var skills={
+    "testing":{t:"Testing",b:"The Jira link box and scenario list will live here."},
+    "self-heal":{t:"Self Heal",b:"The failing test picker and proposed fixes will live here."},
+    "settings":{t:"Settings",b:""}
+  };
+  var TESTING_HTML=
+    '<label class="lbl" for="jira-link">Jira ticket link</label>'+
+    '<div class="row"><input id="jira-link" type="url" placeholder="https://yourcompany.atlassian.net/browse/ABC-123" autocomplete="off"><button id="load" class="btn" type="button">Load ticket</button></div>'+
+    '<p id="msg" class="msg" role="status"></p>'+
+    '<div id="ticket" hidden><h2 id="ticket-title"></h2><p class="note">Sample scenarios for preview. Copilot will write these from the real ticket.</p><ul id="scen" class="scen"></ul><button id="run" class="btn" type="button"></button></div>';
+  var SELF_HEAL_HTML=`
+    <div class="heal-workspace">
+      <header class="heal-head">
+        <div>
+          <p class="heal-kicker">Self-heal workflow · sample</p>
+          <h2>Review the repair before it ships.</h2>
+          <p>Inspect the failure, understand the proposed change, and keep the final say.</p>
+        </div>
+        <span class="heal-demo">Demo · no files changed</span>
+      </header>
+      <form class="heal-report" id="heal-report-form">
+        <div class="heal-report-copy">
+          <p class="heal-section-label">Start with a report</p>
+          <h3>Paste a report link</h3>
+          <p>Serenity, Allure, Cucumber, or a custom hosted report. No format picker needed.</p>
+        </div>
+        <div class="heal-report-control">
+          <label class="lbl" for="heal-report-url">Report URL</label>
+          <div class="row"><input id="heal-report-url" type="url" inputmode="url" autocomplete="url" placeholder="https://reports.example.com/run/123" aria-describedby="heal-report-help heal-report-message" required><button class="btn" type="submit">Add link</button></div>
+          <p class="heal-report-message" id="heal-report-message" role="status"></p>
+          <a class="heal-report-open" id="heal-report-open" target="_blank" rel="noopener noreferrer" hidden></a>
+          <span id="heal-report-help" hidden>Enter a hosted HTTP or HTTPS test report URL.</span>
+        </div>
+      </form>
+      <ol class="heal-pipeline" aria-label="Repair workflow">
+        <li class="heal-step done"><span class="heal-step-number">1</span><span><strong>Failure found</strong><small>Checkout flow</small></span></li>
+        <li class="heal-step done"><span class="heal-step-number">2</span><span><strong>Cause identified</strong><small>Stale test selector</small></span></li>
+        <li class="heal-step active"><span class="heal-step-number">3</span><span><strong>Review change</strong><small>Awaiting your approval</small></span></li>
+      </ol>
+      <div class="heal-grid">
+        <article class="heal-panel failure">
+          <div class="heal-panel-head">
+            <div><p class="heal-section-label">Failure report</p><h3>Checkout submits order</h3></div>
+            <span class="heal-state">Failed</span>
+          </div>
+          <div class="heal-test-meta"><span>tests/checkout.spec.ts:48</span><span>Playwright · Chromium</span></div>
+          <div class="heal-error">
+            <span class="heal-error-label">TIMEOUT · 5,000 ms</span>
+            <code>Timed out waiting for getByTestId('place-order') to become visible</code>
+          </div>
+          <p class="heal-context">Last action <strong>Click place-order</strong></p>
+          <button class="heal-detail-toggle" id="heal-details" type="button" aria-expanded="false">Show full trace</button>
+          <pre class="heal-trace" id="heal-trace" hidden>at tests/checkout.spec.ts:48
+await page.getByTestId('place-order').click();
+  waiting for locator('[data-testid="place-order"]')
+  locator resolved to 0 elements</pre>
+        </article>
+        <article class="heal-panel proposal">
+          <div class="heal-panel-head">
+            <div><p class="heal-section-label">Example proposal</p><h3>Use the button's accessible name</h3></div>
+            <span class="heal-state suggested">Review</span>
+          </div>
+          <p class="heal-proposal-summary">The sample test targets a test ID that is no longer present. Locate the button by its visible label instead.</p>
+          <div class="heal-diff" aria-label="Example code change">
+            <div class="heal-diff-line removed"><span>−</span><code>await page.getByTestId("place-order").click();</code></div>
+            <div class="heal-diff-line added"><span>+</span><code>await page.getByRole("button", { name: "Place order" }).click();</code></div>
+          </div>
+          <div class="heal-scope"><span>1 file</span><span>1 line changed</span><span>Test update only</span></div>
+          <div class="heal-actions">
+            <button class="btn" type="button" disabled>Approve fix</button>
+            <p class="heal-approval-note">Applying changes will be available when test runs are connected.</p>
+          </div>
+        </article>
+      </div>
+      <p class="heal-footnote">Example data for preview only. No project files have been read or changed.</p>
+    </div>`;
+  function initSelfHeal(root){
+    var toggle=root.querySelector("#heal-details"), trace=root.querySelector("#heal-trace");
+    var reportForm=root.querySelector("#heal-report-form"), reportUrl=root.querySelector("#heal-report-url"),
+        reportMessage=root.querySelector("#heal-report-message"), reportLink=root.querySelector("#heal-report-open");
+    reportUrl.addEventListener("input",function(){
+      reportLink.hidden=true;
+      reportLink.removeAttribute("href");
+      reportMessage.className="heal-report-message";
+      reportMessage.textContent="";
+    });
+    toggle.addEventListener("click",function(){
+      var expanded=toggle.getAttribute("aria-expanded")==="true";
+      toggle.setAttribute("aria-expanded",String(!expanded));
+      trace.hidden=expanded;
+      toggle.textContent=expanded?"Show full trace":"Hide full trace";
+    });
+    reportForm.addEventListener("submit",function(event){
+      event.preventDefault();
+      var url;
+      try{ url=new URL(reportUrl.value.trim()); }
+      catch(e){ reportMessage.className="heal-report-message error"; reportMessage.textContent="Enter a valid report URL."; return; }
+      if(url.protocol!=="http:"&&url.protocol!=="https:"){
+        reportMessage.className="heal-report-message error";
+        reportMessage.textContent="Use an HTTP or HTTPS report link.";
+        return;
+      }
+      reportLink.href=url.href;
+      reportLink.textContent="Open linked report in a new tab";
+      reportLink.hidden=false;
+      reportMessage.className="heal-report-message success";
+      reportMessage.textContent="Link added for this session. Report parsing is not connected yet; the example below is unchanged.";
+    });
+  }
+  function initTesting(root){
+    var input=root.querySelector("#jira-link"), load=root.querySelector("#load"), msg=root.querySelector("#msg"),
+        out=root.querySelector("#ticket"), list=root.querySelector("#scen"), run=root.querySelector("#run"), title=root.querySelector("#ticket-title");
+    var sample=[["UI","User can sign in and reach the dashboard"],["UI","Required fields show clear validation messages"],["API","Creating a record returns 201 and the saved record"],["API","Requesting an unknown id returns 404"]];
+    function count(){ var n=list.querySelectorAll("input:checked").length; run.textContent="Test "+n+(n===1?" scenario":" scenarios"); run.disabled=n===0; }
+    load.addEventListener("click",function(){
+      var m=input.value.match(/[A-Z][A-Z0-9]+-\d+/);
+      if(!m){ msg.textContent="That doesn't look like a Jira ticket link. Paste a link that contains a key such as ABC-123."; out.hidden=true; return; }
+      msg.textContent="";
+      title.textContent=m[0]+": sample ticket";
+      list.textContent="";
+      sample.forEach(function(x,i){
+        var li=document.createElement("li"), cb=document.createElement("input"), lb=document.createElement("label"), tag=document.createElement("span");
+        cb.type="checkbox"; cb.checked=true; cb.id="s"+i; cb.addEventListener("change",count);
+        lb.htmlFor=cb.id; lb.textContent=x[1];
+        tag.className="tag "+x[0].toLowerCase(); tag.textContent=x[0];
+        li.appendChild(cb); li.appendChild(lb); li.appendChild(tag); list.appendChild(li);
+      });
+      out.hidden=false; count();
+    });
+    run.addEventListener("click",function(){ msg.textContent="Running tests isn't connected yet. That is the next step."; });
+  }
+  function render(){
+    var key=(location.hash||"").replace("#","");
+    var s=skills[key];
+    document.body.classList.toggle("in-skill",!!s);
+    if(s){
+      document.getElementById("skill-title").textContent=s.t;
+      var body=document.getElementById("skill-body"); body.classList.toggle("wide",key==="testing"||key==="self-heal"||key==="settings"); if(key==="testing"){ body.innerHTML=TESTING_HTML; initTesting(body); } else if(key==="self-heal"){ body.innerHTML=SELF_HEAL_HTML; initSelfHeal(body); } else if(key==="settings"){ body.innerHTML=window.SETTINGS_HTML; window.initSettings(body); } else { body.textContent=s.b; }
+      document.title=s.t;
+    } else { document.title="Home"; }
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".card").forEach(function(c){
+    c.addEventListener("click",function(){ location.hash=c.getAttribute("data-skill"); });
+  });
+  document.getElementById("back").addEventListener("click",function(){ location.hash=""; history.replaceState(null,"",location.pathname+location.search); render(); });
+  var root=document.documentElement, tbtn=document.getElementById("theme");
+  function current(){ return root.getAttribute("data-theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
+  function paint(){ var d=current()==="dark"; tbtn.textContent=d?"Light theme":"Dark theme"; tbtn.setAttribute("aria-label",d?"Switch to light theme":"Switch to dark theme"); }
+  try{ var saved=localStorage.getItem("theme"); if(saved==="light"||saved==="dark") root.setAttribute("data-theme",saved); }catch(e){}
+  tbtn.addEventListener("click",function(){ var n=current()==="dark"?"light":"dark"; root.setAttribute("data-theme",n); try{ localStorage.setItem("theme",n); }catch(e){} paint(); });
+  paint();
+  document.getElementById("settings-link").addEventListener("click",function(){ location.hash="settings"; });
+  window.addEventListener("hashchange",render);
+  render();
+})();
+</script>
+</body>
+</html>
