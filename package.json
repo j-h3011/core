@@ -1,12 +1,16 @@
 {
   "name": "jira-test-agent",
   "version": "0.1.0",
-  "description": "Desktop app: Jira ticket to test scenarios, run with Copilot and Playwright, post evidence back",
+  "description": "Desktop app for AI test-case generation and bounded browser execution",
   "main": "src/main/main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node --test"
   },
   "devDependencies": {
     "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "^2.0.16"
   }
 }
