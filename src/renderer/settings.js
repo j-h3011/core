@@ -1,6 +1,6 @@
 (function () {
   var PROVIDERS = {
-    copilot: { label: "GitHub Copilot", note: "Uses your GitHub sign-in. No key needed.", key: false },
+    copilot: { label: "GitHub Copilot", note: "Uses the account signed in with GitHub Copilot CLI. No API key needed.", key: false },
     claude: { label: "Claude", note: "Needs an Anthropic API key.", key: true },
     gemini: { label: "Gemini", note: "Needs a Google AI API key.", key: true }
   };
@@ -24,8 +24,9 @@
     '<button class="btn ghost" id="add-env" type="button">Add environment</button></section>' +
 
     '<section class="grp"><h2>Browser</h2>' +
+    '<p class="note">AI test runs currently use an isolated built-in browser. Password fields and saved login files are not used; run only against a non-production target you are authorized to test.</p>' +
     '<div class="choices"><label class="opt"><input type="radio" name="bmode" value="bundled"> Built-in browser (most reliable)</label>' +
-    '<label class="opt"><input type="radio" name="bmode" value="chrome"> My installed Chrome</label></div>' +
+    '<label class="opt"><input type="radio" name="bmode" value="chrome"> My installed Chrome (not supported for AI runs yet)</label></div>' +
     '<label class="opt"><input type="checkbox" id="headless"> Run without showing the browser window</label></section>' +
 
     '<section class="grp"><h2>Evidence</h2>' +

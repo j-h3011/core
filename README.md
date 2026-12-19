@@ -1,16 +1,20 @@
 # Quality Engineering Core
 
-Electron desktop app with Testing and Self Heal workflows. The current workflows use sample data; Jira, report ingestion, Copilot and Playwright integrations are not connected yet. Self Heal accepts hosted report links from any format, but does not parse them yet.
+Electron desktop app with Testing and Self Heal workflows. Testing is an AI-first local hub for Jira tickets, Markdown stories, and blank workspaces. It keeps work-item history, generation prompts, AI-created cases, and run results together on this device. AI test-case generation and execution support GitHub Copilot, Claude, and Gemini. Story/focus content is sent during explicit generation; during a confirmed run, visible page text and selected case details are sent to the configured provider. Browser runs require an authorized non-production target, use an isolated built-in Chromium session, and limit automated actions; security, password, external-navigation, destructive, financial, and message-sending actions are blocked. Pass/fail results are AI assessments, not deterministic assertions. Jira issue import is not connected yet, so Jira story details must be pasted into the work item. Self Heal accepts hosted report links from any format, but does not parse them yet.
 
 ## Run it
 1. Install Node.js (LTS) from nodejs.org
 2. In this folder: `npm install`
 3. Then: `npm start`
 
+GitHub Copilot generation requires a signed-in GitHub Copilot CLI account (`copilot login`). Claude and Gemini require their API keys to be saved in Settings; keys are encrypted with Electron `safeStorage`.
+
 ## Layout
 - `src/main/main.js`: opens the app window
 - `src/main/preload.js`: safe bridge from the window to the main process
+- `src/main/ai-execution.js`: bounded AI-assisted browser execution
 - `src/renderer/index.html`: Home, Testing and Self Heal screens, including light and dark themes
+- `demo-test-spec.md`: sample Markdown story with acceptance criteria for the Testing page
 
 ## Screenshots
 

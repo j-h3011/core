@@ -102,6 +102,7 @@ h1{font-size:clamp(2.55rem,8vw,5.4rem);line-height:.98;font-weight:700;max-width
 body.in-skill .home{display:none}
 body.in-skill .view{display:block}
 body.in-settings .settings-link{display:none}
+body.in-testing .wrap{max-width:none;padding-left:22px;padding-right:22px}
 
 [hidden]{display:none!important}
 .panel.wide{max-width:none;color:var(--ink)}
@@ -170,13 +171,106 @@ body.in-settings .settings-link{display:none}
 .btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .btn:disabled{opacity:.5;cursor:default}
 .msg{min-height:1.4em;margin:10px 0 0;color:var(--muted)}
-#ticket h2{font-size:1.3rem;margin-top:22px}
 .note{color:var(--muted);margin:4px 0 0}
-.scen{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:8px}
-.scen li{display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
-.scen label{flex:1;cursor:pointer}
-.tag{border-radius:999px;padding:2px 10px;font-size:.8rem;background:var(--test-soft);color:var(--test)}
-.tag.api{background:var(--heal-soft);color:var(--heal)}
+.testing-workspace{display:grid;gap:18px;color:var(--ink)}
+.testing-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:22px;align-items:center;padding:25px;background:linear-gradient(135deg,var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.testing-kicker,.testing-step{margin:0;color:var(--test);font-size:.7rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase}
+.testing-hero h2{margin-top:7px;font-size:clamp(1.45rem,3vw,2rem);line-height:1.13}
+.testing-hero p:not(.testing-kicker){max-width:62ch;margin:8px 0 0;color:var(--muted)}
+.testing-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.testing-metric{padding:13px 10px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+.testing-metric strong,.testing-metric span{display:block}
+.testing-metric strong{font:700 1.45rem/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+.testing-metric span{margin-top:5px;color:var(--muted);font-size:.72rem}
+.testing-panel{min-width:0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.testing-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:16px}
+.testing-panel-head h3{margin:3px 0 0;font:500 1.08rem/1.3 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:0}
+.testing-panel-head p:not(.testing-step){margin:5px 0 0;color:var(--muted);font-size:.85rem}
+.testing-optional{flex:none;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.72rem}
+.testing-source-option{display:flex;align-items:center;gap:8px;cursor:pointer}
+.testing-control{box-sizing:border-box;width:100%;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.testing-control:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.testing-control::placeholder{color:var(--muted);opacity:.75}
+.testing-control[type="file"]{padding:7px}
+.testing-field{display:grid;gap:6px;min-width:0}
+.testing-field label{font-size:.84rem;font-weight:500}
+.testing-field small,.testing-help{color:var(--muted);font-size:.78rem}
+.testing-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.testing-source-message,.testing-message{min-height:1.4em;margin:8px 0 0;color:var(--muted);font-size:.82rem}
+.testing-message.error,.testing-source-message.error{color:var(--heal)}
+.story-preview{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.story-preview summary{padding:10px 13px;color:var(--test);font-size:.84rem;font-weight:500;cursor:pointer}
+.story-preview pre{max-height:210px;overflow:auto;margin:0;padding:0 13px 13px;color:var(--muted);font:400 .8rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.testing-help{margin:10px 0 0}
+.testing-form-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.testing-form-head h4{margin:3px 0 0;font-size:1rem}
+.testing-form-fields{display:grid;gap:12px}
+.testing-form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.testing-case-list{display:grid;gap:12px}
+.testing-case{min-width:0;padding:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+.testing-case-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.testing-case-title-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.testing-case-id{color:var(--muted);font-size:.73rem;font-weight:500;letter-spacing:.04em}
+.testing-case h4{flex-basis:100%;margin:1px 0 0;font-size:1rem;overflow-wrap:anywhere}
+.testing-type,.testing-status{flex:none;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.7rem}
+.testing-status.not-run{background:var(--surface-3);color:var(--muted)}
+.testing-status.passed{border-color:color-mix(in srgb,var(--ok) 30%,var(--line));background:color-mix(in srgb,var(--ok) 10%,var(--surface));color:var(--ok)}
+.testing-status.failed{border-color:color-mix(in srgb,var(--heal) 30%,var(--line));background:var(--heal-soft);color:var(--heal)}
+.testing-status.blocked{border-color:color-mix(in srgb,var(--focus) 25%,var(--line));background:var(--surface-3);color:var(--muted)}
+.testing-case-meta{margin:10px 0 0;color:var(--muted);font-size:.8rem}
+.testing-case-meta strong,.testing-expected strong{color:var(--ink);font-weight:500}
+.testing-case-steps{margin:10px 0 0;padding-left:22px;color:var(--muted);font-size:.84rem}
+.testing-case-steps li+li{margin-top:4px}
+.testing-expected{margin-top:11px;padding:10px 12px;border-left:3px solid var(--test);border-radius:0 9px 9px 0;background:var(--surface)}
+.testing-expected p{margin:3px 0 0;color:var(--muted);font-size:.83rem}
+.testing-case-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.testing-case-select{display:flex;align-items:center;gap:7px;margin-top:12px;color:var(--muted);font-size:.78rem}
+.testing-case-select input{accent-color:var(--test)}
+.testing-ai-actions{display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin-top:13px}
+.testing-ai-note{color:var(--muted);font-size:.78rem}
+.btn.small{padding:7px 11px;font-size:.81rem}
+.testing-run{margin-top:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.testing-run h5{margin:0;font-size:.9rem}
+.testing-run-steps{display:grid;gap:7px;margin:10px 0 12px;padding:0;list-style:none}
+.testing-run-steps label{display:flex;align-items:flex-start;gap:9px;color:var(--muted);font-size:.83rem}
+.testing-run-steps input{margin-top:4px;accent-color:var(--test)}
+.testing-run .testing-control{margin-top:8px}
+.testing-count{margin:0;color:var(--muted);font-size:.8rem}
+.testing-hub-grid{display:grid;grid-template-columns:minmax(225px,.32fr) minmax(0,1fr);gap:16px;align-items:start}
+.testing-history{position:sticky;top:14px;padding:17px}
+.testing-history-head,.testing-history-tools{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.testing-history-head h3{margin:0;font:500 1rem "IBM Plex Sans",system-ui,sans-serif}
+.testing-history-tools{margin:12px 0}
+.testing-history-tools .testing-control{min-width:0}
+.testing-history-list{display:grid;gap:7px;max-height:58vh;overflow-y:auto;overflow-x:hidden}
+.testing-history-item{display:block;width:100%;min-width:0;max-width:100%;padding:11px;text-align:left;color:var(--ink);background:var(--surface-2);border:1px solid transparent;border-radius:11px;font:inherit;cursor:pointer}
+.testing-history-item:hover{border-color:var(--line)}
+.testing-history-item[aria-current="true"]{border-color:color-mix(in srgb,var(--test) 45%,var(--line));background:var(--test-soft)}
+.testing-history-item strong,.testing-history-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.testing-history-item strong{font-size:.84rem}
+.testing-history-item small{margin-top:4px;color:var(--muted);font-size:.72rem}
+.testing-main{display:grid;align-content:start;gap:16px;min-width:0}
+.testing-work-empty{padding:42px 22px;text-align:center;background:linear-gradient(145deg,var(--surface),var(--surface-2));border:1px dashed var(--line);border-radius:18px}
+.testing-work-empty .testing-empty-mark{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 13px;border-radius:14px;background:var(--test-soft);color:var(--test);font-size:1.35rem}
+.testing-work-empty h3{margin:0;font-size:1.2rem}
+.testing-work-empty p{max-width:48ch;margin:7px auto 16px;color:var(--muted);font-size:.88rem}
+.testing-work-title{min-width:0}
+.testing-work-title h3{margin:3px 0 0;font:500 1.2rem/1.3 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
+.testing-work-source{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;color:var(--muted);font-size:.78rem}
+.testing-work-source .btn{margin-right:5px}
+.testing-target-row{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+.testing-target-row .testing-field{flex:1}
+.testing-target-actions{display:flex;flex-wrap:wrap;gap:8px}
+.testing-case-list-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:14px}
+.testing-case-list-head h4{margin:3px 0 0;font-size:1.05rem}
+.testing-filter-tools{display:flex;flex-wrap:wrap;gap:8px}
+.testing-filter-tools .testing-control{width:auto;min-width:125px}
+.testing-work-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.testing-work-form-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;grid-column:1/-1;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.testing-work-form-source legend{flex-basis:100%}
+.testing-work-form>#work-form-message,.testing-work-form>.testing-form-actions{grid-column:1/-1}
+.testing-history-empty{display:grid;place-items:center;min-height:150px;padding:14px 8px;color:var(--muted);font-size:.8rem;text-align:center}
+.testing-case-list-empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:13px;font-size:.86rem}
 .settings-link{left:28px}
 .settings-link:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
@@ -195,6 +289,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
 @media (max-width:720px){
   .env{grid-template-columns:1fr}
   .wrap{padding:76px 18px 36px}
+  body.in-testing .wrap{padding-left:16px;padding-right:16px}
   .theme{right:18px}
   .settings-link{left:18px}
   .cards{grid-template-columns:1fr}
@@ -204,6 +299,13 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
   .heal-grid{grid-template-columns:1fr}
   .heal-head{padding:20px}
   .heal-report{grid-template-columns:1fr;padding:18px}
+  .testing-hub-grid{grid-template-columns:1fr}
+  .testing-history{position:static}
+  .testing-history-list{max-height:260px}
+  .testing-hero{grid-template-columns:1fr}
+  .testing-case-list-head{align-items:flex-start;flex-direction:column}
+  .testing-target-row{align-items:stretch;flex-direction:column}
+  .testing-work-form{grid-template-columns:1fr}
 }
 @media (max-width:440px){
   .eyebrow{font-size:.64rem;letter-spacing:.12em;gap:8px}
@@ -218,6 +320,16 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
   .heal-head{display:block}
   .heal-demo{display:inline-block;margin-top:14px}
   .heal-footnote{text-align:left}
+  .testing-panel{padding:16px}
+  .testing-metrics{gap:5px}
+  .testing-metric{padding:10px 5px}
+  .testing-metric span{font-size:.66rem}
+  .testing-panel-head{display:block}
+  .testing-optional{display:inline-block;margin-top:9px}
+  .testing-grid-2{grid-template-columns:1fr}
+  .testing-filter-tools{width:100%}
+  .testing-filter-tools .testing-control{flex:1}
+  .testing-target-actions .btn{flex:1;text-align:center}
 }
 ::view-transition-old(root){animation:none}
 ::view-transition-new(root){animation:paint-spill 2400ms cubic-bezier(.45,0,.55,1) both}
@@ -287,15 +399,125 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
 <script>
 (function(){
   var skills={
-    "testing":{t:"Testing",b:"The Jira link box and scenario list will live here."},
+    "testing":{t:"Testing",b:"Create test cases from a Jira story or a local Markdown story."},
     "self-heal":{t:"Self Heal",b:"The failing test picker and proposed fixes will live here."},
     "settings":{t:"Settings",b:""}
   };
-  var TESTING_HTML=
-    '<label class="lbl" for="jira-link">Jira ticket link</label>'+
-    '<div class="row"><input id="jira-link" type="url" placeholder="https://yourcompany.atlassian.net/browse/ABC-123" autocomplete="off"><button id="load" class="btn" type="button">Load ticket</button></div>'+
-    '<p id="msg" class="msg" role="status"></p>'+
-    '<div id="ticket" hidden><h2 id="ticket-title"></h2><p class="note">Sample scenarios for preview. Copilot will write these from the real ticket.</p><ul id="scen" class="scen"></ul><button id="run" class="btn" type="button"></button></div>';
+  var TESTING_HTML=`
+    <div class="testing-workspace">
+      <header class="testing-hero">
+        <div>
+          <p class="testing-kicker">Plan · create · run</p>
+          <h2>Your testing hub</h2>
+          <p>Keep stories, test cases, and run results together. Pick up where you left off or start a new piece of work.</p>
+        </div>
+        <div class="testing-metrics" aria-label="Testing hub totals">
+          <div class="testing-metric"><strong id="stat-items">0</strong><span>Work items</span></div>
+          <div class="testing-metric"><strong id="stat-cases">0</strong><span>Test cases</span></div>
+          <div class="testing-metric"><strong id="stat-passed">0</strong><span>Passed</span></div>
+        </div>
+      </header>
+      <div class="testing-hub-grid">
+        <aside class="testing-panel testing-history" aria-label="Testing history">
+          <div class="testing-history-head"><h3>Recent work</h3><button class="btn small" id="history-new" type="button">New</button></div>
+          <div class="testing-history-tools"><input class="testing-control" id="history-search" type="search" placeholder="Find a ticket or file" aria-label="Search testing history"></div>
+          <div class="testing-history-list" id="history-list"></div>
+          <p class="testing-history-empty" id="history-empty" hidden>No matching work items yet.</p>
+        </aside>
+        <div class="testing-main">
+          <p class="testing-message" id="hub-message" role="status" aria-live="polite"></p>
+          <section class="testing-panel" id="create-work-panel" hidden>
+            <div class="testing-panel-head">
+              <div><p class="testing-step">Start here</p><h3>Add work to your hub</h3><p>Use a ticket, a Markdown story, or start with a blank workspace.</p></div>
+            </div>
+            <form class="testing-work-form" id="create-work-form">
+              <fieldset class="testing-work-form-source">
+                <legend>Where should we start?</legend>
+                <label class="testing-source-option"><input type="radio" name="work-source" value="jira" checked> Jira ticket</label>
+                <label class="testing-source-option"><input type="radio" name="work-source" value="markdown"> Markdown story</label>
+                <label class="testing-source-option"><input type="radio" name="work-source" value="blank"> Blank workspace</label>
+              </fieldset>
+              <div class="testing-field" id="work-source-jira">
+                <label for="work-jira-link">Jira ticket link</label>
+                <input class="testing-control" id="work-jira-link" type="url" placeholder="https://yourcompany.atlassian.net/browse/ABC-123" autocomplete="url">
+                <small>The link is saved to history; Jira issue details are not imported yet.</small>
+              </div>
+              <div class="testing-field" id="work-source-markdown" hidden>
+                <label for="work-markdown-file">Markdown story (.md)</label>
+                <input class="testing-control" id="work-markdown-file" type="file" accept=".md,text/markdown">
+                <small>The file stays on this device. Its contents are saved with this work item.</small>
+              </div>
+              <div class="testing-field" id="work-source-blank" hidden>
+                <label for="work-name">Work item name</label>
+                <input class="testing-control" id="work-name" type="text" maxlength="120" placeholder="e.g. Checkout improvements">
+              </div>
+              <div class="testing-field" id="work-target-field">
+                <label for="new-target-url">Application under test <span class="testing-help">(optional)</span></label>
+                <input class="testing-control" id="new-target-url" type="url" placeholder="https://your-app.example.com">
+                <small>AI will use this address as the application under test.</small>
+              </div>
+              <p class="testing-source-message" id="work-form-message" role="status"></p>
+              <div class="testing-form-actions">
+                <button class="btn" type="submit">Add to testing hub</button>
+                <button class="btn ghost" id="cancel-create-work" type="button">Cancel</button>
+              </div>
+            </form>
+          </section>
+          <section class="testing-work-empty" id="workspace-empty">
+            <div class="testing-empty-mark" aria-hidden="true">+</div>
+            <h3>Make this your testing home</h3>
+            <p>Add a Jira ticket, a Markdown story, or a blank workspace. Your cases and run history will stay organized here.</p>
+            <button class="btn" id="empty-new-work" type="button">Add your first work item</button>
+          </section>
+          <section id="work-view" hidden>
+            <section class="testing-panel">
+              <div class="testing-panel-head">
+                <div class="testing-work-title">
+                  <p class="testing-step" id="work-source-type"></p>
+                  <h3 id="work-title"></h3>
+                  <div class="testing-work-source"><span id="work-source-label" hidden></span><button class="btn ghost small" id="open-source" type="button" hidden>Open Jira ticket</button></div>
+                </div>
+                <div class="testing-form-actions">
+                  <button class="btn ghost small" id="delete-work" type="button">Remove work item</button>
+                </div>
+              </div>
+              <div class="testing-field">
+                <label for="work-story-text">Story description and acceptance criteria</label>
+                <textarea class="testing-control" id="work-story-text" rows="8" maxlength="1048576" placeholder="Paste the story description and acceptance criteria here. For Jira links, add the issue details manually."></textarea>
+                <small>Story text is saved in this local hub. It is sent to your selected AI provider only when you generate test cases.</small>
+              </div>
+              <div class="testing-target-row">
+                <div class="testing-field"><label for="work-target-url">Application under test</label><input class="testing-control" id="work-target-url" type="url" placeholder="https://your-app.example.com"></div>
+                <div class="testing-target-actions"><button class="btn ghost small" id="save-work-target" type="button">Save address</button><button class="btn small" id="open-target" type="button" disabled>Open test target</button></div>
+              </div>
+              <p class="testing-help">The story, test cases, and run results for this item stay together in your local hub. Generation sends the story, focus notes, and optional application address to the provider selected in Settings.</p>
+              <p class="testing-message" id="work-message" role="status" aria-live="polite"></p>
+            </section>
+            <section class="testing-panel">
+              <div class="testing-panel-head">
+                <div><p class="testing-step">01 · Generate</p><h3>Ask AI to create your test cases</h3><p>AI will use the story, its acceptance criteria, and your focus notes.</p></div>
+              </div>
+              <div class="testing-field"><label for="generation-prompt">What should AI focus on? <span class="testing-help">(optional)</span></label><textarea class="testing-control" id="generation-prompt" rows="3" placeholder="For example: include edge cases, accessibility, and validation; avoid duplicate coverage."></textarea><small>Use this to guide coverage, not to write the test cases yourself.</small></div>
+              <div class="testing-ai-actions"><button class="btn" id="generate-ai-cases" type="button">Generate test cases with AI</button><span class="testing-ai-note">Clicking Generate sends your story and focus notes to the provider selected in Settings.</span></div>
+            </section>
+            <section class="testing-panel">
+              <div class="testing-case-list-head">
+                <div><p class="testing-step">02 · Review and run</p><h4>AI test cases <span id="case-total-label"></span></h4></div>
+                <div class="testing-filter-tools">
+                  <input class="testing-control" id="case-search" type="search" placeholder="Search cases" aria-label="Search test cases">
+                  <select class="testing-control" id="case-filter" aria-label="Filter test cases">
+                    <option value="all">All statuses</option><option value="Not run">Not run</option><option value="Passed">Passed</option><option value="Failed">Failed</option><option value="Blocked">Blocked</option>
+                  </select>
+                  <button class="btn small" id="run-selected-ai" type="button" disabled>Run selected with AI</button>
+                </div>
+              </div>
+              <p class="testing-help">Run up to 3 cases at a time in an isolated browser. You must confirm authorization for a non-production target. Visible page text is sent to the configured AI provider. Results are AI assessments, not deterministic assertions; security, password, destructive, financial, and message-sending actions are blocked.</p>
+              <div class="testing-case-list" id="case-list"></div>
+            </section>
+          </section>
+        </div>
+      </div>
+    </div>`;
   var SELF_HEAL_HTML=`
     <div class="heal-workspace">
       <header class="heal-head">
@@ -396,32 +618,576 @@ await page.getByTestId('place-order').click();
     });
   }
   function initTesting(root){
-    var input=root.querySelector("#jira-link"), load=root.querySelector("#load"), msg=root.querySelector("#msg"),
-        out=root.querySelector("#ticket"), list=root.querySelector("#scen"), run=root.querySelector("#run"), title=root.querySelector("#ticket-title");
-    var sample=[["UI","User can sign in and reach the dashboard"],["UI","Required fields show clear validation messages"],["API","Creating a record returns 201 and the saved record"],["API","Requesting an unknown id returns 404"]];
-    function count(){ var n=list.querySelectorAll("input:checked").length; run.textContent="Test "+n+(n===1?" scenario":" scenarios"); run.disabled=n===0; }
-    load.addEventListener("click",function(){
-      var m=input.value.match(/[A-Z][A-Z0-9]+-\d+/);
-      if(!m){ msg.textContent="That doesn't look like a Jira ticket link. Paste a link that contains a key such as ABC-123."; out.hidden=true; return; }
-      msg.textContent="";
-      title.textContent=m[0]+": sample ticket";
-      list.textContent="";
-      sample.forEach(function(x,i){
-        var li=document.createElement("li"), cb=document.createElement("input"), lb=document.createElement("label"), tag=document.createElement("span");
-        cb.type="checkbox"; cb.checked=true; cb.id="s"+i; cb.addEventListener("change",count);
-        lb.htmlFor=cb.id; lb.textContent=x[1];
-        tag.className="tag "+x[0].toLowerCase(); tag.textContent=x[0];
-        li.appendChild(cb); li.appendChild(lb); li.appendChild(tag); list.appendChild(li);
+    var $=function(selector){ return root.querySelector(selector); };
+    var STORE_KEY="quality-testing-hub-v1", workItems=[], activeWorkId="", nextWorkNumber=1,
+        selectedCaseIds=[], storageAvailable=true, executionInProgress=false;
+    var createPanel=$("#create-work-panel"), createForm=$("#create-work-form"),
+        workView=$("#work-view"), emptyView=$("#workspace-empty"), historyList=$("#history-list"),
+        historySearch=$("#history-search"), historyEmpty=$("#history-empty");
+    var sourceRadios=root.querySelectorAll('input[name="work-source"]');
+    var hubMessage=$("#hub-message"), workMessage=$("#work-message"), caseList=$("#case-list"),
+        generateButton=$("#generate-ai-cases"), storySaveTimer=null, generationInProgress=false;
+    var DEFAULT_PROMPT="Cover every acceptance criterion. Include important edge cases and accessibility checks where relevant, and avoid duplicate cases.";
+
+    function setMessage(element,text,isError){
+      element.textContent=text||"";
+      element.className=(element.id==="hub-message"?"testing-message":"testing-source-message")+(isError?" error":"");
+    }
+    function activeWork(){
+      return workItems.find(function(item){ return item.id===activeWorkId; })||null;
+    }
+    function validCase(item){
+      return item&&typeof item.id==="string"&&typeof item.title==="string"&&
+        typeof item.type==="string"&&Array.isArray(item.steps)&&
+        item.steps.every(function(step){ return typeof step==="string"; })&&
+        typeof item.expected==="string"&&["Not run","Passed","Failed","Blocked"].indexOf(item.status)>=0;
+    }
+    function validWorkItem(item){
+      return item&&typeof item.id==="string"&&typeof item.label==="string"&&
+        ["jira","markdown","blank"].indexOf(item.sourceType)>=0&&
+        typeof item.sourceRef==="string"&&typeof item.storyText==="string"&&
+        typeof item.generationPrompt==="string"&&Number.isInteger(item.nextCaseNumber)&&
+        typeof item.targetUrl==="string"&&Array.isArray(item.cases)&&
+        item.cases.every(validCase);
+    }
+    function loadState(){
+      try{
+        var saved=window.localStorage.getItem(STORE_KEY);
+        if(!saved) return;
+        var state=JSON.parse(saved);
+        if(!state||(state.version!==1&&state.version!==2)||!Array.isArray(state.items)) throw new Error("Invalid saved testing hub data.");
+        workItems=state.items;
+        workItems.forEach(function(item){
+          if(!item.generationPrompt) item.generationPrompt="";
+          if(!Number.isInteger(item.nextCaseNumber)) item.nextCaseNumber=item.cases.length+1;
+          item.cases.forEach(function(testCase){ if(testCase.status==="Ready") testCase.status="Not run"; });
+        });
+        if(!workItems.every(validWorkItem)) throw new Error("Invalid saved testing hub data.");
+        nextWorkNumber=Number.isInteger(state.nextWorkNumber)&&state.nextWorkNumber>0?state.nextWorkNumber:1;
+        activeWorkId=typeof state.activeWorkId==="string"?state.activeWorkId:"";
+        if(!activeWork()&&workItems.length){
+          activeWorkId=workItems.slice().sort(function(a,b){
+            return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
+          })[0].id;
+        }
+      }catch(error){
+        storageAvailable=false;
+        setMessage(hubMessage,"Saved history could not be read. You can continue this session, but changes will not be saved.",true);
+      }
+    }
+    function saveState(){
+      if(!storageAvailable){
+        setMessage(hubMessage,"History storage is unavailable. Changes are only kept for this session.",true);
+        return false;
+      }
+      try{
+        window.localStorage.setItem(STORE_KEY,JSON.stringify({
+          version:2,nextWorkNumber:nextWorkNumber,activeWorkId:activeWorkId,items:workItems
+        }));
+        return true;
+      }catch(error){
+        storageAvailable=false;
+        setMessage(hubMessage,"Could not save testing history on this device. Changes are only kept for this session.",true);
+        return false;
+      }
+    }
+    function element(tag,className,text){
+      var node=document.createElement(tag);
+      if(className) node.className=className;
+      if(text!==undefined) node.textContent=text;
+      return node;
+    }
+    function button(text,className,onClick){
+      var node=element("button",className,text);
+      node.type="button";
+      node.addEventListener("click",onClick);
+      return node;
+    }
+    function formatDate(value){
+      var date=new Date(value);
+      return isNaN(date.getTime())?"":date.toLocaleDateString();
+    }
+    function touch(item){ item.updatedAt=new Date().toISOString(); }
+    function allCases(){
+      return workItems.reduce(function(total,item){ return total+item.cases.length; },0);
+    }
+    function renderMetrics(){
+      $("#stat-items").textContent=String(workItems.length);
+      $("#stat-cases").textContent=String(allCases());
+      $("#stat-passed").textContent=String(workItems.reduce(function(total,item){
+        return total+item.cases.filter(function(testCase){ return testCase.status==="Passed"; }).length;
+      },0));
+    }
+    function renderHistory(){
+      historyList.textContent="";
+      var query=historySearch.value.trim().toLowerCase();
+      var matches=workItems.slice().sort(function(a,b){
+        return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
+      }).filter(function(item){
+        return !query||(item.label+" "+item.sourceRef).toLowerCase().indexOf(query)>=0;
       });
-      out.hidden=false; count();
+      matches.forEach(function(item){
+        var entry=button("", "testing-history-item",function(){
+          activeWorkId=item.id;
+          selectedCaseIds=[]; createPanel.hidden=true;
+          setMessage(hubMessage,""); setMessage(workMessage,"");
+          saveState(); renderAll();
+        });
+        entry.setAttribute("aria-current",String(item.id===activeWorkId));
+        entry.appendChild(element("strong","",item.label));
+        entry.appendChild(element("small","",(item.sourceType==="jira"?"Jira":item.sourceType==="markdown"?"Markdown":"Workspace")+
+          " · "+item.cases.length+" cases · "+formatDate(item.updatedAt)));
+        historyList.appendChild(entry);
+      });
+      historyList.hidden=matches.length===0;
+      historyEmpty.hidden=matches.length>0;
+      historyEmpty.textContent=workItems.length?"No matching work items.":"Your tickets and files will appear here.";
+    }
+    function renderWorkspace(){
+      var item=activeWork();
+      var creating=!createPanel.hidden;
+      emptyView.hidden=!!item||creating;
+      workView.hidden=!item||creating;
+      if(!item||creating) return;
+      $("#work-title").textContent=item.label;
+      $("#work-source-type").textContent=item.sourceType==="jira"?"Jira ticket":item.sourceType==="markdown"?"Markdown story":"Blank workspace";
+      var sourceLink=$("#open-source"), sourceLabel=$("#work-source-label");
+      sourceLink.hidden=item.sourceType!=="jira";
+      sourceLink.disabled=item.sourceType!=="jira";
+      sourceLabel.hidden=item.sourceType==="jira";
+      sourceLabel.textContent=item.sourceRef?item.sourceRef:"No source attached";
+      if(item.sourceType==="jira") sourceLink.textContent="Open "+item.sourceRef;
+      $("#work-story-text").value=item.storyText;
+      $("#work-target-url").value=item.targetUrl||"";
+      $("#generation-prompt").value=item.generationPrompt||DEFAULT_PROMPT;
+      generateButton.textContent=item.cases.length?"Generate more test cases with AI":"Generate test cases with AI";
+      generateButton.disabled=generationInProgress||executionInProgress;
+      $("#open-target").disabled=!item.targetUrl;
+      if(item.targetUrl) $("#open-target").textContent="Open test target";
+      renderCaseList(item);
+    }
+    function renderAll(){
+      renderMetrics();
+      renderHistory();
+      renderWorkspace();
+    }
+    function switchWorkSource(){
+      var selected=Array.prototype.find.call(sourceRadios,function(radio){ return radio.checked; });
+      var mode=selected?selected.value:"jira";
+      $("#work-source-jira").hidden=mode!=="jira";
+      $("#work-source-markdown").hidden=mode!=="markdown";
+      $("#work-source-blank").hidden=mode!=="blank";
+      $("#work-jira-link").required=mode==="jira";
+      $("#work-markdown-file").required=mode==="markdown";
+      $("#work-name").required=mode==="blank";
+      setMessage($("#work-form-message"),"");
+    }
+    function openWorkForm(){
+      createForm.reset();
+      selectedCaseIds=[];
+      setMessage(hubMessage,""); setMessage(workMessage,"");
+      sourceRadios[0].checked=true;
+      switchWorkSource();
+      setMessage($("#work-form-message"),"");
+      createPanel.hidden=false;
+      renderWorkspace();
+      createPanel.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function addWorkItem(data){
+      var item={
+        id:"WORK-"+String(nextWorkNumber++).padStart(3,"0"),
+        label:data.label,sourceType:data.sourceType,sourceRef:data.sourceRef||"",
+        storyText:data.storyText||"",targetUrl:data.targetUrl||"",
+        generationPrompt:"",cases:[],nextCaseNumber:1,
+        createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+      };
+      workItems.unshift(item);
+      activeWorkId=item.id;
+      selectedCaseIds=[];
+      createPanel.hidden=true;
+      setMessage(hubMessage,"");
+      saveState(); renderAll();
+      setMessage(workMessage,"Work item added. Add its story details and acceptance criteria, then generate test cases with AI.");
+    }
+    function validHttpUrl(value){
+      try{
+        var url=new URL(value.trim());
+        return url.protocol==="http:"||url.protocol==="https:"?url:null;
+      }catch(error){ return null; }
+    }
+    function createFromForm(event){
+      event.preventDefault();
+      var selected=Array.prototype.find.call(sourceRadios,function(radio){ return radio.checked; });
+      var mode=selected?selected.value:"jira";
+      var target=$("#new-target-url").value.trim();
+      var targetUrl="";
+      if(target){
+        var parsedTarget=validHttpUrl(target);
+        if(!parsedTarget){ setMessage($("#work-form-message"),"The application address must start with http:// or https://.",true); return; }
+        targetUrl=parsedTarget.href;
+      }
+      if(mode==="jira"){
+        var jiraUrl=validHttpUrl($("#work-jira-link").value);
+        var key=jiraUrl&&jiraUrl.href.match(/[A-Z][A-Z0-9]+-\d+/);
+        if(!jiraUrl||!key){ setMessage($("#work-form-message"),"Enter a valid Jira story URL containing a key such as DEMO-101.",true); return; }
+        var existing=workItems.find(function(item){ return item.sourceType==="jira"&&item.sourceRef===jiraUrl.href; });
+        if(existing){
+          activeWorkId=existing.id; createPanel.hidden=true; saveState(); renderAll();
+          setMessage(workMessage,"That ticket is already in your history. Reopened it.");
+          return;
+        }
+        addWorkItem({label:key[0],sourceType:"jira",sourceRef:jiraUrl.href,targetUrl:targetUrl});
+        return;
+      }
+      if(mode==="blank"){
+        var name=$("#work-name").value.trim();
+        if(!name){ setMessage($("#work-form-message"),"Give this workspace a name.",true); return; }
+        addWorkItem({label:name,sourceType:"blank",sourceRef:"",targetUrl:targetUrl});
+        return;
+      }
+      var file=$("#work-markdown-file").files&&$("#work-markdown-file").files[0];
+      if(!file){ setMessage($("#work-form-message"),"Choose a Markdown story first.",true); return; }
+      if(!/\.md$/i.test(file.name)){ setMessage($("#work-form-message"),"Choose a file with the .md extension.",true); return; }
+      if(file.size>1048576){ setMessage($("#work-form-message"),"This story is over 1 MB. Choose a smaller Markdown file.",true); return; }
+      var submit=createForm.querySelector('button[type="submit"]');
+      submit.disabled=true;
+      var reader=new FileReader();
+      reader.onload=function(){
+        submit.disabled=false;
+        if(typeof reader.result!=="string"){ setMessage($("#work-form-message"),"Couldn't read the Markdown story as text.",true); return; }
+        var heading=reader.result.match(/^#\s+(.+)$/m);
+        var label=heading?heading[1].trim():file.name.replace(/\.md$/i,"");
+        addWorkItem({label:label,sourceType:"markdown",sourceRef:file.name,storyText:reader.result,targetUrl:targetUrl});
+      };
+      reader.onerror=function(){
+        submit.disabled=false;
+        setMessage($("#work-form-message"),"Couldn't read that Markdown file. Choose it again or try another file.",true);
+      };
+      reader.readAsText(file);
+    }
+    function requestGeneration(){
+      var item=activeWork();
+      if(!item) return;
+      if(executionInProgress||generationInProgress) return;
+      item.storyText=$("#work-story-text").value.trim();
+      item.generationPrompt=$("#generation-prompt").value.trim()||DEFAULT_PROMPT;
+      if(!item.storyText){
+        setMessage(workMessage,"Add the story description and acceptance criteria first. Jira links alone don't include the issue details.",true);
+        return;
+      }
+      if(!window.agent||!window.agent.generateTestCases){
+        setMessage(workMessage,"AI generation is available in the desktop app. Restart the app and try again.",true);
+        return;
+      }
+      touch(item); saveState(); renderHistory();
+      var workId=item.id;
+      generationInProgress=true;
+      generateButton.disabled=true;
+      generateButton.textContent="Generating test cases…";
+      updateRunButton();
+      renderCaseList(item);
+      setMessage(workMessage,"Sending the story and focus notes to the provider selected in Settings…");
+      window.agent.generateTestCases({
+        storyText:item.storyText,
+        generationPrompt:item.generationPrompt,
+        targetUrl:item.targetUrl
+      }).then(function(result){
+        if(!result||!result.ok) throw new Error(result&&result.error?result.error:"Test-case generation failed. Try again.");
+        if(!Array.isArray(result.cases)||result.cases.length<1||result.cases.length>25){
+          throw new Error("The AI provider returned an invalid set of test cases. Try again.");
+        }
+        var target=workItems.find(function(candidate){ return candidate.id===workId; });
+        if(!target) return;
+        var newCases=result.cases.map(function(testCase,index){
+          if(!testCase||typeof testCase.title!=="string"||typeof testCase.type!=="string"||
+             typeof testCase.criterion!=="string"||!Array.isArray(testCase.steps)||
+             !testCase.steps.every(function(step){ return typeof step==="string"; })||
+             typeof testCase.expected!=="string"){
+            throw new Error("The AI provider returned a test case in an invalid format. No cases were added.");
+          }
+          return {
+            id:"TC-"+String(target.nextCaseNumber+index).padStart(3,"0"),
+            title:testCase.title,type:testCase.type,criterion:testCase.criterion,
+            steps:testCase.steps,expected:testCase.expected,status:"Not run",
+            lastRun:"",runNote:""
+          };
+        });
+        target.cases=target.cases.concat(newCases);
+        target.nextCaseNumber+=newCases.length;
+        touch(target); saveState();
+        if(activeWorkId===target.id){
+          selectedCaseIds=[];
+          renderAll();
+          setMessage(workMessage,"Generated "+newCases.length+" test cases with "+(result.providerLabel||"AI")+". Review them below.");
+        }
+      }).catch(function(error){
+        if(activeWorkId===workId){
+          setMessage(workMessage,error&&error.message?error.message:"Test-case generation failed. Try again.",true);
+        }
+      }).finally(function(){
+        generationInProgress=false;
+        generateButton.disabled=executionInProgress;
+        var current=activeWork();
+        generateButton.textContent=current&&current.cases.length
+          ?"Generate more test cases with AI"
+          :"Generate test cases with AI";
+        if(current) renderCaseList(current);
+        updateRunButton();
+      });
+    }
+    function runWithAI(ids){
+      var item=activeWork();
+      var available=item?ids.filter(function(id){
+        return item.cases.some(function(testCase){ return testCase.id===id; });
+      }):[];
+      if(!available.length){ setMessage(workMessage,"Select at least one generated test case first.",true); return; }
+      if(executionInProgress||generationInProgress) return;
+      if(available.length>3){
+        setMessage(workMessage,"Run no more than 3 cases at a time.",true);
+        return;
+      }
+      if(!item.targetUrl){
+        setMessage(workMessage,"Save the application address before running test cases.",true);
+        return;
+      }
+      if(!window.agent||!window.agent.runTestCases){
+        setMessage(workMessage,"AI test execution is available in the desktop app. Restart the app and try again.",true);
+        return;
+      }
+      var target=validHttpUrl(item.targetUrl);
+      if(!target){
+        setMessage(workMessage,"Save a valid HTTP or HTTPS application address before running tests.",true);
+        return;
+      }
+      var host=target.origin;
+      var confirmation="Run "+available.length+" selected case(s) against "+host+"?\n\nOnly continue if you own or are authorized to test this non-production application. The runner opens an isolated browser and sends visible page text and case details to the AI provider in Settings. It blocks security cases, password fields, external navigation, and potentially destructive, financial, or message-sending actions.";
+      if(!window.confirm(confirmation)) return;
+
+      var workId=item.id;
+      var selectedCases=available.map(function(id){
+        var testCase=item.cases.find(function(candidate){ return candidate.id===id; });
+        return {
+          id:testCase.id,title:testCase.title,type:testCase.type,
+          criterion:testCase.criterion||"",steps:testCase.steps,expected:testCase.expected
+        };
+      });
+      executionInProgress=true;
+      generateButton.disabled=true;
+      updateRunButton();
+      renderCaseList(item);
+      setMessage(workMessage,"Starting an isolated browser and asking AI to run the selected cases…");
+      window.agent.runTestCases({
+        authorizationConfirmed:true,targetUrl:item.targetUrl,cases:selectedCases
+      }).then(function(result){
+        if(!result||!result.ok) throw new Error(result&&result.error?result.error:"AI test execution failed. Try again.");
+        if(!Array.isArray(result.results)||result.results.length!==selectedCases.length){
+          throw new Error("The AI runner returned an incomplete result set.");
+        }
+        var targetItem=workItems.find(function(candidate){ return candidate.id===workId; });
+        if(!targetItem) return;
+        var allowedStatuses=["Passed","Failed","Blocked"];
+        var outcomeIds=[];
+        result.results.forEach(function(outcome){
+          if(!outcome||typeof outcome.caseId!=="string"||allowedStatuses.indexOf(outcome.status)<0||
+             typeof outcome.note!=="string"||available.indexOf(outcome.caseId)<0||
+             outcomeIds.indexOf(outcome.caseId)>=0){
+            throw new Error("The AI runner returned a result in an invalid format.");
+          }
+          outcomeIds.push(outcome.caseId);
+        });
+        if(available.some(function(id){ return outcomeIds.indexOf(id)<0; })){
+          throw new Error("The AI runner returned an incomplete result set.");
+        }
+        result.results.forEach(function(outcome){
+          var testCase=targetItem.cases.find(function(candidate){ return candidate.id===outcome.caseId; });
+          if(!testCase) return;
+          testCase.status=outcome.status;
+          testCase.lastRun=new Date().toISOString();
+          testCase.runNote=outcome.note.slice(0,300);
+        });
+        selectedCaseIds=selectedCaseIds.filter(function(id){ return available.indexOf(id)<0; });
+        touch(targetItem); saveState();
+        if(activeWorkId===targetItem.id){
+          renderAll();
+          var passed=result.results.filter(function(outcome){ return outcome.status==="Passed"; }).length;
+          var failed=result.results.filter(function(outcome){ return outcome.status==="Failed"; }).length;
+          var blocked=result.results.filter(function(outcome){ return outcome.status==="Blocked"; }).length;
+          setMessage(workMessage,"AI run complete with "+(result.providerLabel||"AI")+": "+passed+" passed, "+failed+" failed, "+blocked+" blocked.");
+        }
+      }).catch(function(error){
+        if(activeWorkId===workId){
+          setMessage(workMessage,error&&error.message?error.message:"AI test execution failed. Try again.",true);
+        }
+      }).finally(function(){
+        executionInProgress=false;
+        generateButton.disabled=generationInProgress;
+        var current=activeWork();
+        if(current) renderCaseList(current);
+        updateRunButton();
+      });
+    }
+    function updateRunButton(){
+      var runButton=$("#run-selected-ai");
+      runButton.disabled=executionInProgress||generationInProgress||selectedCaseIds.length===0;
+      runButton.textContent=selectedCaseIds.length?"Run selected with AI ("+selectedCaseIds.length+")":"Run selected with AI";
+    }
+    function statusClass(status){
+      return status==="Passed"?" passed":status==="Failed"?" failed":status==="Blocked"?" blocked":status==="Not run"?" not-run":"";
+    }
+    function renderCaseList(item){
+      if(!item) return;
+      var list=caseList;
+      list.textContent="";
+      var query=$("#case-search").value.trim().toLowerCase();
+      var filter=$("#case-filter").value;
+      var visible=item.cases.filter(function(testCase){
+        var matchesFilter=filter==="all"||testCase.status===filter;
+        var haystack=(testCase.id+" "+testCase.title+" "+(testCase.criterion||"")).toLowerCase();
+        return matchesFilter&&(!query||haystack.indexOf(query)>=0);
+      });
+      $("#case-total-label").textContent="("+item.cases.length+")";
+      updateRunButton();
+      if(!visible.length){
+        list.appendChild(element("div","testing-case-list-empty",item.cases.length?"No cases match these filters.":"AI-generated test cases will appear here. Add a story and focus prompt, then generate cases with AI."));
+        return;
+      }
+      visible.forEach(function(testCase){
+        var card=element("article","testing-case");
+        var head=element("div","testing-case-top");
+        var titleWrap=element("div","testing-case-title-wrap");
+        titleWrap.appendChild(element("span","testing-case-id",testCase.id));
+        titleWrap.appendChild(element("span","testing-type",testCase.type));
+        titleWrap.appendChild(element("h4","",testCase.title));
+        head.appendChild(titleWrap);
+        head.appendChild(element("span","testing-status"+statusClass(testCase.status),testCase.status));
+        card.appendChild(head);
+        if(testCase.criterion) card.appendChild(element("p","testing-case-meta","Acceptance criterion: "+testCase.criterion));
+        var steps=element("ol","testing-case-steps");
+        testCase.steps.forEach(function(step){ steps.appendChild(element("li","",step)); });
+        card.appendChild(steps);
+        var expected=element("div","testing-expected");
+        expected.appendChild(element("strong","","Expected result"));
+        expected.appendChild(element("p","",testCase.expected));
+        card.appendChild(expected);
+        if(testCase.lastRun){
+          card.appendChild(element("p","testing-case-meta","Last run: "+formatDate(testCase.lastRun)+(testCase.runNote?" · "+testCase.runNote:"")));
+        }
+        var select=element("label","testing-case-select");
+        var checkbox=element("input","");
+        checkbox.type="checkbox";
+        checkbox.checked=selectedCaseIds.indexOf(testCase.id)>=0;
+        checkbox.setAttribute("aria-label","Select "+testCase.id+" for an AI run");
+        checkbox.addEventListener("change",function(){
+          if(checkbox.checked&&selectedCaseIds.indexOf(testCase.id)<0) selectedCaseIds.push(testCase.id);
+          if(!checkbox.checked) selectedCaseIds=selectedCaseIds.filter(function(id){ return id!==testCase.id; });
+          updateRunButton();
+        });
+        select.appendChild(checkbox);
+        select.appendChild(document.createTextNode("Select for AI run"));
+        card.appendChild(select);
+        var actions=element("div","testing-case-actions");
+        var runCaseButton=button("Run with AI","btn small",function(){ runWithAI([testCase.id]); });
+        runCaseButton.disabled=executionInProgress||generationInProgress;
+        actions.appendChild(runCaseButton);
+        actions.appendChild(button("Delete","btn ghost small",function(){
+          if(!window.confirm("Remove AI-generated case "+testCase.id+" and its run history?")) return;
+          item.cases=item.cases.filter(function(candidate){ return candidate.id!==testCase.id; });
+          selectedCaseIds=selectedCaseIds.filter(function(id){ return id!==testCase.id; });
+          touch(item); saveState(); renderAll();
+          setMessage(workMessage,testCase.id+" deleted.");
+        }));
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+      updateRunButton();
+    }
+    function recordTargetAddress(){
+      var item=activeWork();
+      if(!item) return;
+      var value=$("#work-target-url").value.trim();
+      if(value&&!validHttpUrl(value)){
+        setMessage(workMessage,"Use a valid http:// or https:// application address.",true);
+        return;
+      }
+      item.targetUrl=value?validHttpUrl(value).href:"";
+      touch(item); saveState(); renderAll();
+      setMessage(workMessage,item.targetUrl?"Application address saved.":"Application address removed.");
+    }
+    function openExternal(url){
+      if(!window.agent||!window.agent.openExternal){
+        setMessage(workMessage,"Opening links is available in the desktop app.",true);
+        return;
+      }
+      window.agent.openExternal(url).then(function(result){
+        if(result&&result.ok) setMessage(workMessage,"Opened link in your browser.");
+        else setMessage(workMessage,result&&result.error?result.error:"Couldn't open that link.",true);
+      }).catch(function(){ setMessage(workMessage,"Couldn't open that link.",true); });
+    }
+
+    $("#history-new").addEventListener("click",openWorkForm);
+    $("#empty-new-work").addEventListener("click",openWorkForm);
+    $("#cancel-create-work").addEventListener("click",function(){ createPanel.hidden=true; renderWorkspace(); });
+    sourceRadios.forEach(function(radio){ radio.addEventListener("change",switchWorkSource); });
+    createForm.addEventListener("submit",createFromForm);
+    historySearch.addEventListener("input",renderHistory);
+    $("#generate-ai-cases").addEventListener("click",requestGeneration);
+    $("#work-story-text").addEventListener("input",function(){
+      if(storySaveTimer) window.clearTimeout(storySaveTimer);
+      storySaveTimer=window.setTimeout(function(){
+        var item=activeWork();
+        if(!item) return;
+        item.storyText=$("#work-story-text").value;
+        touch(item); saveState(); renderHistory();
+      },300);
     });
-    run.addEventListener("click",function(){ msg.textContent="Running tests isn't connected yet. That is the next step."; });
+    $("#work-story-text").addEventListener("blur",function(){
+      if(storySaveTimer) window.clearTimeout(storySaveTimer);
+      storySaveTimer=null;
+      var item=activeWork();
+      if(!item) return;
+      item.storyText=$("#work-story-text").value;
+      touch(item); saveState(); renderHistory();
+    });
+    $("#generation-prompt").addEventListener("change",function(){
+      var item=activeWork();
+      if(!item) return;
+      item.generationPrompt=$("#generation-prompt").value.trim();
+      touch(item); saveState(); renderHistory();
+    });
+    $("#run-selected-ai").addEventListener("click",function(){ runWithAI(selectedCaseIds); });
+    $("#case-search").addEventListener("input",function(){ renderCaseList(activeWork()); });
+    $("#case-filter").addEventListener("change",function(){ renderCaseList(activeWork()); });
+    $("#delete-work").addEventListener("click",function(){
+      var item=activeWork();
+      if(!item||!window.confirm("Remove "+item.label+" and all of its test cases and run history?")) return;
+      workItems=workItems.filter(function(candidate){ return candidate.id!==item.id; });
+      selectedCaseIds=[];
+      activeWorkId=workItems.length?workItems.slice().sort(function(a,b){
+        return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
+      })[0].id:"";
+      createPanel.hidden=workItems.length>0;
+      saveState(); renderAll();
+      setMessage(hubMessage,item.label+" and its history were removed.");
+    });
+    $("#save-work-target").addEventListener("click",recordTargetAddress);
+    $("#open-target").addEventListener("click",function(){
+      var item=activeWork(); if(item&&item.targetUrl) openExternal(item.targetUrl);
+    });
+    $("#open-source").addEventListener("click",function(){
+      var item=activeWork(); if(item&&item.sourceType==="jira") openExternal(item.sourceRef);
+    });
+    $("#case-filter").value="all";
+    loadState();
+    if(!workItems.length) createPanel.hidden=false;
+    switchWorkSource();
+    renderAll();
   }
   function render(){
     var key=(location.hash||"").replace("#","");
     var s=skills[key];
     document.body.classList.toggle("in-skill",!!s);
     document.body.classList.toggle("in-settings",key==="settings");
+    document.body.classList.toggle("in-testing",key==="testing");
     if(s){
       document.getElementById("skill-title").textContent=s.t;
       var body=document.getElementById("skill-body"); body.classList.toggle("wide",key==="testing"||key==="self-heal"||key==="settings"); if(key==="testing"){ body.innerHTML=TESTING_HTML; initTesting(body); } else if(key==="self-heal"){ body.innerHTML=SELF_HEAL_HTML; initSelfHeal(body); } else if(key==="settings"){ body.innerHTML=window.SETTINGS_HTML; window.initSettings(body); } else { body.textContent=s.b; }

@@ -1,6 +1,8 @@
-const { app, BrowserWindow, ipcMain, dialog, safeStorage } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { generateTestCases } = require("./ai-generation");
+const { runTestCases } = require("./ai-execution");
 
 const DEFAULTS = {
   provider: "copilot",
@@ -33,9 +35,93 @@ function readRaw() {
 
 const hasKeys = (secrets) => ({ claude: !!secrets.claude, gemini: !!secrets.gemini });
 
+function aiProviderOptions(raw, config, action) {
+  const provider = config.provider;
+  let apiKey = "";
+  if (provider === "claude" || provider === "gemini") {
+    const encryptedKey = raw.secrets && raw.secrets[provider];
+    if (!encryptedKey) {
+      throw new Error(`Add your ${provider === "claude" ? "Claude" : "Gemini"} API key in Settings before ${action}.`);
+    }
+    if (!safeStorage.isEncryptionAvailable()) {
+      throw new Error("This computer can't unlock the saved API key. Re-enter it in Settings.");
+    }
+    try {
+      apiKey = safeStorage.decryptString(Buffer.from(encryptedKey, "base64"));
+    } catch {
+      throw new Error("Couldn't unlock the saved API key. Re-enter it in Settings.");
+    }
+  }
+  return {
+    provider,
+    model: config.models && config.models[provider],
+    apiKey,
+    copilotDataPath: path.join(app.getPath("home"), ".copilot"),
+  };
+}
+
 ipcMain.handle("config:load", () => {
   const raw = readRaw();
   return { config: merge(DEFAULTS, raw), hasKey: hasKeys(raw.secrets || {}), file: cfgPath() };
+});
+
+ipcMain.handle("app:open-external", async (_event, target) => {
+  if (typeof target !== "string") return { ok: false, error: "That address is invalid." };
+  let url;
+  try { url = new URL(target); } catch { return { ok: false, error: "Enter a valid web address." }; }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    return { ok: false, error: "Only HTTP and HTTPS addresses can be opened." };
+  }
+  try {
+    await shell.openExternal(url.href);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Couldn't open that address in your browser." };
+  }
+});
+
+ipcMain.handle("ai:generate-test-cases", async (_event, payload) => {
+  try {
+    const raw = readRaw();
+    const config = merge(DEFAULTS, raw);
+    const providerOptions = aiProviderOptions(raw, config, "generating test cases");
+    const cases = await generateTestCases({
+      ...(payload || {}),
+      ...providerOptions,
+    });
+    const labels = { copilot: "GitHub Copilot", claude: "Claude", gemini: "Gemini" };
+    return { ok: true, provider: providerOptions.provider, providerLabel: labels[providerOptions.provider], cases };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Test-case generation failed. Try again.",
+    };
+  }
+});
+
+ipcMain.handle("ai:run-test-cases", async (_event, payload) => {
+  try {
+    const raw = readRaw();
+    const config = merge(DEFAULTS, raw);
+    if (config.browser.mode === "chrome") {
+      return { ok: false, error: "AI test execution currently supports the built-in browser. Select it in Settings and try again." };
+    }
+    const providerOptions = aiProviderOptions(raw, config, "running AI test cases");
+    const results = await runTestCases({
+      authorizationConfirmed: payload && payload.authorizationConfirmed,
+      targetUrl: payload && payload.targetUrl,
+      cases: payload && payload.cases,
+      showBrowser: !config.browser.headless,
+      aiOptions: providerOptions,
+    });
+    const labels = { copilot: "GitHub Copilot", claude: "Claude", gemini: "Gemini" };
+    return { ok: true, providerLabel: labels[providerOptions.provider], results };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "AI test execution failed. Try again.",
+    };
+  }
 });
 
 ipcMain.handle("config:save", (_e, payload) => {
