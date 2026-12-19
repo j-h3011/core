@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jira Test Agent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,6 +198,23 @@ body.in-testing .wrap{max-width:none;padding-left:22px;padding-right:22px}
 .testing-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .testing-source-message,.testing-message{min-height:1.4em;margin:8px 0 0;color:var(--muted);font-size:.82rem}
 .testing-message.error,.testing-source-message.error{color:var(--heal)}
+.snackbar-region{position:fixed;z-index:1000;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:9px;width:min(420px,calc(100vw - 32px));pointer-events:none}
+.snackbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--heal);border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);pointer-events:auto;animation:snackbar-in .18s ease-out}
+.snackbar strong{color:var(--heal);font-size:.84rem}
+.snackbar p{grid-column:1;margin:0;font-size:.84rem;overflow-wrap:anywhere}
+.snackbar button{grid-column:2;grid-row:1/3;align-self:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:.74rem;cursor:pointer}
+.snackbar button:hover{border-color:var(--muted);color:var(--ink)}
+.snackbar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@keyframes snackbar-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.confirm-dialog{width:min(520px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 24px 80px rgba(5,14,30,.3)}
+.confirm-dialog::backdrop{background:rgba(9,17,31,.56);backdrop-filter:blur(4px)}
+.confirm-dialog-content{padding:24px}
+.confirm-dialog-kicker{margin:0;color:var(--test);font-size:.7rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase}
+.confirm-dialog h2{margin:6px 0 0;font-size:1.28rem}
+.confirm-dialog-message{margin:12px 0 0;color:var(--muted);font-size:.9rem;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.confirm-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
+.confirm-dialog .danger{background:var(--heal);color:#fff}
+.confirm-dialog .danger:hover:not(:disabled){filter:brightness(1.08)}
 .story-preview{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .story-preview summary{padding:10px 13px;color:var(--test);font-size:.84rem;font-weight:500;cursor:pointer}
 .story-preview pre{max-height:210px;overflow:auto;margin:0;padding:0 13px 13px;color:var(--muted);font:400 .8rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -219,6 +236,10 @@ body.in-testing .wrap{max-width:none;padding-left:22px;padding-right:22px}
 .testing-status.blocked{border-color:color-mix(in srgb,var(--focus) 25%,var(--line));background:var(--surface-3);color:var(--muted)}
 .testing-case-meta{margin:10px 0 0;color:var(--muted);font-size:.8rem}
 .testing-case-meta strong,.testing-expected strong{color:var(--ink);font-weight:500}
+.testing-evidence{display:grid;gap:8px;margin-top:12px}
+.testing-evidence h5{margin:0;font-size:.86rem}
+.testing-evidence img{display:block;width:min(100%,520px);max-height:340px;object-fit:contain;object-position:left top;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.testing-evidence .btn{justify-self:start}
 .testing-case-steps{margin:10px 0 0;padding-left:22px;color:var(--muted);font-size:.84rem}
 .testing-case-steps li+li{margin-top:4px}
 .testing-expected{margin-top:11px;padding:10px 12px;border-left:3px solid var(--test);border-radius:0 9px 9px 0;background:var(--surface)}
@@ -339,6 +360,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
+  .snackbar{animation:none}
   ::view-transition-new(root){animation:none}
 }
 </style>
@@ -348,11 +370,11 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
   <button class="theme" id="theme" type="button"></button>
   <button class="settings-link" id="settings-link" type="button">Settings</button>
   <section class="home">
-    <p class="eyebrow"><span class="eyebrow-mark"></span> Copilot workspace <span class="eyebrow-divider"></span> Quality engineering</p>
+    <p class="eyebrow"><span class="eyebrow-mark"></span> <span id="home-provider-eyebrow">AI</span> workspace <span class="eyebrow-divider"></span> Quality engineering</p>
     <h1>What would you<br>like to <span class="hero-accent">work on?</span></h1>
-    <p class="lede">Pick a skill and Copilot will take it from there.</p>
+    <p class="lede">Pick a skill and <span id="home-provider-hero">your selected AI</span> will take it from there.</p>
     <ul class="status" aria-label="System status">
-      <li><i></i>Copilot signed in</li>
+      <li><i></i><span id="home-provider-status">AI selected in Settings</span></li>
       <li><i></i>Jira connected</li>
       <li><i></i>Browser ready</li>
     </ul>
@@ -383,7 +405,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
         </div>
         <div class="card-meta"><span class="card-index">02</span> Repair &amp; verify</div>
         <h2>Self Heal</h2>
-        <p>Point Copilot at failing tests. It finds the cause and proposes a fix for you to approve.</p>
+        <p>Point <span id="heal-provider-label">your selected AI</span> at failing tests. It finds the cause and proposes a fix for you to approve.</p>
         <span class="go">Open Self Heal</span>
       </button>
     </div>
@@ -395,6 +417,18 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
     <div class="panel" id="skill-body"></div>
   </section>
 </main>
+  <div class="snackbar-region" id="snackbar-region" role="region" aria-label="Notifications"></div>
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-dialog-content">
+      <p class="confirm-dialog-kicker">Please confirm</p>
+      <h2 id="confirm-title">Confirm action</h2>
+      <p class="confirm-dialog-message" id="confirm-message"></p>
+      <div class="confirm-dialog-actions">
+        <button class="btn ghost" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn" id="confirm-accept" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
 <script src="settings.js"></script>
 <script>
 (function(){
@@ -403,6 +437,79 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
     "self-heal":{t:"Self Heal",b:"The failing test picker and proposed fixes will live here."},
     "settings":{t:"Settings",b:""}
   };
+  var activeSnackbars=[];
+  function dismissSnackbar(snackbar){
+    window.clearTimeout(snackbar.timer);
+    if(snackbar.node.parentNode) snackbar.node.parentNode.removeChild(snackbar.node);
+    activeSnackbars=activeSnackbars.filter(function(active){ return active!==snackbar; });
+  }
+  function showErrorSnackbar(message){
+    var text=String(message||"");
+    if(!text) return;
+    var existing=activeSnackbars.find(function(snackbar){ return snackbar.message===text; });
+    if(existing){
+      window.clearTimeout(existing.timer);
+      existing.timer=window.setTimeout(function(){ dismissSnackbar(existing); },7000);
+      return;
+    }
+    while(activeSnackbars.length>=4) dismissSnackbar(activeSnackbars[0]);
+    var region=document.getElementById("snackbar-region");
+    if(!region) return;
+    var node=document.createElement("section");
+    node.className="snackbar";
+    node.setAttribute("role","alert");
+    node.setAttribute("aria-atomic","true");
+    var title=document.createElement("strong");
+    title.textContent="Error";
+    var detail=document.createElement("p");
+    detail.textContent=text;
+    var close=document.createElement("button");
+    close.type="button";
+    close.textContent="Dismiss";
+    close.setAttribute("aria-label","Dismiss error");
+    node.appendChild(title);
+    node.appendChild(detail);
+    node.appendChild(close);
+    var record={message:text,node:node,timer:0};
+    close.addEventListener("click",function(){ dismissSnackbar(record); });
+    region.appendChild(node);
+    record.timer=window.setTimeout(function(){ dismissSnackbar(record); },7000);
+    activeSnackbars.push(record);
+  }
+  var confirmDialog=document.getElementById("confirm-dialog");
+  var confirmResolver=null;
+  document.getElementById("confirm-cancel").addEventListener("click",function(){
+    confirmDialog.close("cancel");
+  });
+  document.getElementById("confirm-accept").addEventListener("click",function(){
+    confirmDialog.close("confirm");
+  });
+  confirmDialog.addEventListener("close",function(){
+    if(!confirmResolver) return;
+    var resolve=confirmResolver;
+    confirmResolver=null;
+    resolve(confirmDialog.returnValue==="confirm");
+  });
+  confirmDialog.addEventListener("click",function(event){
+    if(event.target===confirmDialog) confirmDialog.close("cancel");
+  });
+  function showConfirmDialog(title,message,confirmLabel,isDanger){
+    return new Promise(function(resolve){
+      if(confirmDialog.open){
+        resolve(false);
+        return;
+      }
+      document.getElementById("confirm-title").textContent=title;
+      document.getElementById("confirm-message").textContent=message;
+      var accept=document.getElementById("confirm-accept");
+      accept.textContent=confirmLabel||"Continue";
+      accept.classList.toggle("danger",!!isDanger);
+      confirmResolver=resolve;
+      confirmDialog.returnValue="";
+      confirmDialog.showModal();
+      document.getElementById("confirm-cancel").focus();
+    });
+  }
   var TESTING_HTML=`
     <div class="testing-workspace">
       <header class="testing-hero">
@@ -509,9 +616,10 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--test)}
                     <option value="all">All statuses</option><option value="Not run">Not run</option><option value="Passed">Passed</option><option value="Failed">Failed</option><option value="Blocked">Blocked</option>
                   </select>
                   <button class="btn small" id="run-selected-ai" type="button" disabled>Run selected with AI</button>
+                  <button class="btn ghost small" id="automate-selected" type="button" disabled>Automate</button>
                 </div>
               </div>
-              <p class="testing-help">Run up to 3 cases at a time in an isolated browser. You must confirm authorization for a non-production target. Visible page text is sent to the configured AI provider. Results are AI assessments, not deterministic assertions; security, password, destructive, financial, and message-sending actions are blocked.</p>
+              <p class="testing-help">Run up to 3 cases at a time in an isolated browser, or use Automate to generate Playwright Test files in the Automation Directory from Settings. Generated files are not run automatically. You must confirm authorization for a non-production target. Selected AI: <strong id="testing-provider-label">AI provider</strong>. <span id="testing-provider-runner">Test runs use the configured browser runner.</span> Test steps describe goals, not exact controls. Visible page text is sent to the configured AI provider. Results are AI assessments, not deterministic assertions; security, password, destructive, financial, and message-sending actions are blocked.</p>
               <div class="testing-case-list" id="case-list"></div>
             </section>
           </section>
@@ -620,7 +728,7 @@ await page.getByTestId('place-order').click();
   function initTesting(root){
     var $=function(selector){ return root.querySelector(selector); };
     var STORE_KEY="quality-testing-hub-v1", workItems=[], activeWorkId="", nextWorkNumber=1,
-        selectedCaseIds=[], storageAvailable=true, executionInProgress=false;
+        selectedCaseIds=[], storageAvailable=true, executionInProgress=false, automationInProgress=false;
     var createPanel=$("#create-work-panel"), createForm=$("#create-work-form"),
         workView=$("#work-view"), emptyView=$("#workspace-empty"), historyList=$("#history-list"),
         historySearch=$("#history-search"), historyEmpty=$("#history-empty");
@@ -630,17 +738,31 @@ await page.getByTestId('place-order').click();
     var DEFAULT_PROMPT="Cover every acceptance criterion. Include important edge cases and accessibility checks where relevant, and avoid duplicate cases.";
 
     function setMessage(element,text,isError){
+      var baseClass=element.id==="hub-message"?"testing-message":"testing-source-message";
+      element.className=baseClass;
+      if(isError){
+        element.textContent="";
+        showErrorSnackbar(text);
+        return;
+      }
       element.textContent=text||"";
-      element.className=(element.id==="hub-message"?"testing-message":"testing-source-message")+(isError?" error":"");
     }
     function activeWork(){
       return workItems.find(function(item){ return item.id===activeWorkId; })||null;
+    }
+    function validEvidence(evidence){
+      if(evidence===undefined) return true;
+      if(!evidence||typeof evidence!=="object"||Array.isArray(evidence)) return false;
+      return ["reportPath","screenshotPath","screenshotError","reportError"].every(function(key){
+        return evidence[key]===undefined||typeof evidence[key]==="string";
+      });
     }
     function validCase(item){
       return item&&typeof item.id==="string"&&typeof item.title==="string"&&
         typeof item.type==="string"&&Array.isArray(item.steps)&&
         item.steps.every(function(step){ return typeof step==="string"; })&&
-        typeof item.expected==="string"&&["Not run","Passed","Failed","Blocked"].indexOf(item.status)>=0;
+        typeof item.expected==="string"&&["Not run","Passed","Failed","Blocked"].indexOf(item.status)>=0&&
+        validEvidence(item.evidence);
     }
     function validWorkItem(item){
       return item&&typeof item.id==="string"&&typeof item.label==="string"&&
@@ -761,7 +883,7 @@ await page.getByTestId('place-order').click();
       $("#work-target-url").value=item.targetUrl||"";
       $("#generation-prompt").value=item.generationPrompt||DEFAULT_PROMPT;
       generateButton.textContent=item.cases.length?"Generate more test cases with AI":"Generate test cases with AI";
-      generateButton.disabled=generationInProgress||executionInProgress;
+      generateButton.disabled=generationInProgress||executionInProgress||automationInProgress;
       $("#open-target").disabled=!item.targetUrl;
       if(item.targetUrl) $("#open-target").textContent="Open test target";
       renderCaseList(item);
@@ -868,7 +990,7 @@ await page.getByTestId('place-order').click();
     function requestGeneration(){
       var item=activeWork();
       if(!item) return;
-      if(executionInProgress||generationInProgress) return;
+      if(executionInProgress||generationInProgress||automationInProgress) return;
       item.storyText=$("#work-story-text").value.trim();
       item.generationPrompt=$("#generation-prompt").value.trim()||DEFAULT_PROMPT;
       if(!item.storyText){
@@ -926,7 +1048,7 @@ await page.getByTestId('place-order').click();
         }
       }).finally(function(){
         generationInProgress=false;
-        generateButton.disabled=executionInProgress;
+        generateButton.disabled=executionInProgress||automationInProgress;
         var current=activeWork();
         generateButton.textContent=current&&current.cases.length
           ?"Generate more test cases with AI"
@@ -935,13 +1057,13 @@ await page.getByTestId('place-order').click();
         updateRunButton();
       });
     }
-    function runWithAI(ids){
+    async function runWithAI(ids){
       var item=activeWork();
       var available=item?ids.filter(function(id){
         return item.cases.some(function(testCase){ return testCase.id===id; });
       }):[];
       if(!available.length){ setMessage(workMessage,"Select at least one generated test case first.",true); return; }
-      if(executionInProgress||generationInProgress) return;
+      if(executionInProgress||generationInProgress||automationInProgress) return;
       if(available.length>3){
         setMessage(workMessage,"Run no more than 3 cases at a time.",true);
         return;
@@ -960,8 +1082,12 @@ await page.getByTestId('place-order').click();
         return;
       }
       var host=target.origin;
-      var confirmation="Run "+available.length+" selected case(s) against "+host+"?\n\nOnly continue if you own or are authorized to test this non-production application. The runner opens an isolated browser and sends visible page text and case details to the AI provider in Settings. It blocks security cases, password fields, external navigation, and potentially destructive, financial, or message-sending actions.";
-      if(!window.confirm(confirmation)) return;
+      var confirmed=await showConfirmDialog(
+        "Run selected tests?",
+        "Run "+available.length+" selected case(s) against "+host+"?\n\nOnly continue if you own or are authorized to test this non-production application. The runner opens an isolated browser, sends visible page text and case details to the AI provider in Settings, and saves a Markdown report plus an optional screenshot. It blocks security cases, password fields, external navigation, and potentially destructive, financial, or message-sending actions.",
+        "Run tests"
+      );
+      if(!confirmed) return;
 
       var workId=item.id;
       var selectedCases=available.map(function(id){
@@ -990,7 +1116,7 @@ await page.getByTestId('place-order').click();
         result.results.forEach(function(outcome){
           if(!outcome||typeof outcome.caseId!=="string"||allowedStatuses.indexOf(outcome.status)<0||
              typeof outcome.note!=="string"||available.indexOf(outcome.caseId)<0||
-             outcomeIds.indexOf(outcome.caseId)>=0){
+             outcomeIds.indexOf(outcome.caseId)>=0||!validEvidence(outcome.evidence)){
             throw new Error("The AI runner returned a result in an invalid format.");
           }
           outcomeIds.push(outcome.caseId);
@@ -1004,6 +1130,8 @@ await page.getByTestId('place-order').click();
           testCase.status=outcome.status;
           testCase.lastRun=new Date().toISOString();
           testCase.runNote=outcome.note.slice(0,300);
+          if(outcome.evidence) testCase.evidence=outcome.evidence;
+          else delete testCase.evidence;
         });
         selectedCaseIds=selectedCaseIds.filter(function(id){ return available.indexOf(id)<0; });
         touch(targetItem); saveState();
@@ -1020,7 +1148,76 @@ await page.getByTestId('place-order').click();
         }
       }).finally(function(){
         executionInProgress=false;
-        generateButton.disabled=generationInProgress;
+        generateButton.disabled=generationInProgress||automationInProgress;
+        var current=activeWork();
+        if(current) renderCaseList(current);
+        updateRunButton();
+      });
+    }
+    async function automateSelected(ids){
+      var item=activeWork();
+      var available=item?ids.filter(function(id){
+        return item.cases.some(function(testCase){ return testCase.id===id; });
+      }):[];
+      if(!available.length){ setMessage(workMessage,"Select at least one test case to automate.",true); return; }
+      if(executionInProgress||generationInProgress||automationInProgress) return;
+      if(available.length>25){
+        setMessage(workMessage,"Automate no more than 25 scenarios at a time.",true);
+        return;
+      }
+      if(!item.targetUrl){
+        setMessage(workMessage,"Save the application address before generating automation.",true);
+        return;
+      }
+      if(!window.agent||!window.agent.generateAutomations){
+        setMessage(workMessage,"Automation generation is available in the desktop app. Restart the app and try again.",true);
+        return;
+      }
+      var target=validHttpUrl(item.targetUrl);
+      if(!target){
+        setMessage(workMessage,"Save a valid HTTP or HTTPS application address before generating automation.",true);
+        return;
+      }
+      var confirmed=await showConfirmDialog(
+        "Generate automation files?",
+        "Generate Playwright Test files for "+available.length+" selected scenario(s) targeting "+target.origin+"?\n\nThe files will be saved in the Automation Directory from Settings and will not be run automatically. Only continue if you own or are authorized to test this non-production application. Security, password, destructive, financial, and message-sending scenarios are not automated.",
+        "Generate files"
+      );
+      if(!confirmed) return;
+
+      var workId=item.id;
+      var selectedCases=available.map(function(id){
+        var testCase=item.cases.find(function(candidate){ return candidate.id===id; });
+        return {
+          id:testCase.id,title:testCase.title,type:testCase.type,
+          steps:testCase.steps,expected:testCase.expected
+        };
+      });
+      automationInProgress=true;
+      generateButton.disabled=true;
+      updateRunButton();
+      renderCaseList(item);
+      setMessage(workMessage,"Generating bounded Playwright automation plans for the selected scenarios…");
+      window.agent.generateAutomations({
+        authorizationConfirmed:true,targetUrl:target.href,cases:selectedCases
+      }).then(function(result){
+        if(!result||!result.ok) throw new Error(result&&result.error?result.error:"Playwright automation generation failed. Try again.");
+        if(typeof result.directory!=="string"||!Array.isArray(result.files)||
+           result.files.length!==selectedCases.length||
+           !result.files.every(function(file){ return typeof file==="string"; })){
+          throw new Error("The automation generator returned an invalid file list.");
+        }
+        if(activeWorkId===workId){
+          selectedCaseIds=selectedCaseIds.filter(function(id){ return available.indexOf(id)<0; });
+          setMessage(workMessage,"Created "+result.files.length+" Playwright Test file(s) with "+(result.providerLabel||"AI")+" in "+result.directory+". The files were not run.");
+        }
+      }).catch(function(error){
+        if(activeWorkId===workId){
+          setMessage(workMessage,error&&error.message?error.message:"Playwright automation generation failed. Try again.",true);
+        }
+      }).finally(function(){
+        automationInProgress=false;
+        generateButton.disabled=executionInProgress||generationInProgress;
         var current=activeWork();
         if(current) renderCaseList(current);
         updateRunButton();
@@ -1028,8 +1225,11 @@ await page.getByTestId('place-order').click();
     }
     function updateRunButton(){
       var runButton=$("#run-selected-ai");
-      runButton.disabled=executionInProgress||generationInProgress||selectedCaseIds.length===0;
+      var automateButton=$("#automate-selected");
+      runButton.disabled=executionInProgress||generationInProgress||automationInProgress||selectedCaseIds.length===0;
       runButton.textContent=selectedCaseIds.length?"Run selected with AI ("+selectedCaseIds.length+")":"Run selected with AI";
+      automateButton.disabled=executionInProgress||generationInProgress||automationInProgress||selectedCaseIds.length===0;
+      automateButton.textContent=selectedCaseIds.length?"Automate ("+selectedCaseIds.length+")":"Automate";
     }
     function statusClass(status){
       return status==="Passed"?" passed":status==="Failed"?" failed":status==="Blocked"?" blocked":status==="Not run"?" not-run":"";
@@ -1072,11 +1272,57 @@ await page.getByTestId('place-order').click();
         if(testCase.lastRun){
           card.appendChild(element("p","testing-case-meta","Last run: "+formatDate(testCase.lastRun)+(testCase.runNote?" · "+testCase.runNote:"")));
         }
+        if(testCase.evidence){
+          var evidenceView=element("section","testing-evidence");
+          evidenceView.appendChild(element("h5","","Run evidence"));
+          if(testCase.evidence.screenshotPath){
+            var preview=element("img","");
+            var previewMessage=element("p","testing-case-meta","Loading screenshot…");
+            preview.alt="Final page screenshot for "+testCase.id;
+            preview.loading="lazy";
+            evidenceView.appendChild(preview);
+            evidenceView.appendChild(previewMessage);
+            if(window.agent&&window.agent.previewEvidence){
+              window.agent.previewEvidence(testCase.evidence.screenshotPath).then(function(response){
+                if(response&&response.ok){
+                  preview.src=response.dataUrl;
+                  previewMessage.textContent="Final page screenshot";
+                }else{
+                  previewMessage.textContent=response&&response.error?response.error:"Screenshot preview unavailable.";
+                }
+              }).catch(function(){
+                previewMessage.textContent="Couldn't load the screenshot preview.";
+              });
+            }else{
+              previewMessage.textContent="Screenshot preview is only available in the desktop app.";
+            }
+          }
+          if(testCase.evidence.reportPath){
+            evidenceView.appendChild(button("Open Markdown run report","btn ghost small",function(){
+              if(!window.agent||!window.agent.openEvidenceReport){
+                setMessage(workMessage,"Markdown reports can only be opened in the desktop app.",true);
+                return;
+              }
+              window.agent.openEvidenceReport(testCase.evidence.reportPath).then(function(response){
+                if(!response||!response.ok) setMessage(workMessage,response&&response.error?response.error:"Couldn't open the Markdown report.",true);
+              }).catch(function(){
+                setMessage(workMessage,"Couldn't open the Markdown report.",true);
+              });
+            }));
+          }
+          if(testCase.evidence.screenshotError){
+            evidenceView.appendChild(element("p","testing-case-meta","Screenshot unavailable: "+testCase.evidence.screenshotError));
+          }
+          if(testCase.evidence.reportError){
+            evidenceView.appendChild(element("p","testing-case-meta","Report unavailable: "+testCase.evidence.reportError));
+          }
+          card.appendChild(evidenceView);
+        }
         var select=element("label","testing-case-select");
         var checkbox=element("input","");
         checkbox.type="checkbox";
         checkbox.checked=selectedCaseIds.indexOf(testCase.id)>=0;
-        checkbox.setAttribute("aria-label","Select "+testCase.id+" for an AI run");
+        checkbox.setAttribute("aria-label","Select "+testCase.id+" for an AI run or automation");
         checkbox.addEventListener("change",function(){
           if(checkbox.checked&&selectedCaseIds.indexOf(testCase.id)<0) selectedCaseIds.push(testCase.id);
           if(!checkbox.checked) selectedCaseIds=selectedCaseIds.filter(function(id){ return id!==testCase.id; });
@@ -1087,14 +1333,16 @@ await page.getByTestId('place-order').click();
         card.appendChild(select);
         var actions=element("div","testing-case-actions");
         var runCaseButton=button("Run with AI","btn small",function(){ runWithAI([testCase.id]); });
-        runCaseButton.disabled=executionInProgress||generationInProgress;
+        runCaseButton.disabled=executionInProgress||generationInProgress||automationInProgress;
         actions.appendChild(runCaseButton);
         actions.appendChild(button("Delete","btn ghost small",function(){
-          if(!window.confirm("Remove AI-generated case "+testCase.id+" and its run history?")) return;
-          item.cases=item.cases.filter(function(candidate){ return candidate.id!==testCase.id; });
-          selectedCaseIds=selectedCaseIds.filter(function(id){ return id!==testCase.id; });
-          touch(item); saveState(); renderAll();
-          setMessage(workMessage,testCase.id+" deleted.");
+          showConfirmDialog("Delete test case?", "Remove "+testCase.id+" and its run history?", "Delete", true).then(function(confirmed){
+            if(!confirmed) return;
+            item.cases=item.cases.filter(function(candidate){ return candidate.id!==testCase.id; });
+            selectedCaseIds=selectedCaseIds.filter(function(id){ return id!==testCase.id; });
+            touch(item); saveState(); renderAll();
+            setMessage(workMessage,testCase.id+" deleted.");
+          });
         }));
         card.appendChild(actions);
         list.appendChild(card);
@@ -1155,19 +1403,23 @@ await page.getByTestId('place-order').click();
       touch(item); saveState(); renderHistory();
     });
     $("#run-selected-ai").addEventListener("click",function(){ runWithAI(selectedCaseIds); });
+    $("#automate-selected").addEventListener("click",function(){ automateSelected(selectedCaseIds); });
     $("#case-search").addEventListener("input",function(){ renderCaseList(activeWork()); });
     $("#case-filter").addEventListener("change",function(){ renderCaseList(activeWork()); });
     $("#delete-work").addEventListener("click",function(){
       var item=activeWork();
-      if(!item||!window.confirm("Remove "+item.label+" and all of its test cases and run history?")) return;
-      workItems=workItems.filter(function(candidate){ return candidate.id!==item.id; });
-      selectedCaseIds=[];
-      activeWorkId=workItems.length?workItems.slice().sort(function(a,b){
-        return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
-      })[0].id:"";
-      createPanel.hidden=workItems.length>0;
-      saveState(); renderAll();
-      setMessage(hubMessage,item.label+" and its history were removed.");
+      if(!item) return;
+      showConfirmDialog("Remove work item?", "Remove "+item.label+" and all of its test cases and run history?", "Remove", true).then(function(confirmed){
+        if(!confirmed) return;
+        workItems=workItems.filter(function(candidate){ return candidate.id!==item.id; });
+        selectedCaseIds=[];
+        activeWorkId=workItems.length?workItems.slice().sort(function(a,b){
+          return new Date(b.updatedAt||0)-new Date(a.updatedAt||0);
+        })[0].id:"";
+        createPanel.hidden=workItems.length>0;
+        saveState(); renderAll();
+        setMessage(hubMessage,item.label+" and its history were removed.");
+      });
     });
     $("#save-work-target").addEventListener("click",recordTargetAddress);
     $("#open-target").addEventListener("click",function(){
@@ -1182,6 +1434,32 @@ await page.getByTestId('place-order').click();
     switchWorkSource();
     renderAll();
   }
+  function updateSelectedAIProvider(provider){
+    var labels={copilot:"GitHub Copilot",claude:"Claude",gemini:"Gemini"};
+    var label=labels[provider]||"AI provider";
+    [
+      ["home-provider-eyebrow",label],
+      ["home-provider-hero",label],
+      ["home-provider-status","Selected AI: "+label],
+      ["heal-provider-label",label],
+      ["testing-provider-label",label],
+      ["testing-provider-runner",provider==="copilot"
+        ?"It uses Playwright MCP to inspect the live page and choose actions."
+        :"It uses the built-in bounded browser runner."]
+    ].forEach(function(entry){
+      var node=document.getElementById(entry[0]);
+      if(node) node.textContent=entry[1];
+    });
+  }
+  window.updateSelectedAIProvider=updateSelectedAIProvider;
+  function refreshSelectedAIProvider(){
+    if(!window.agent||!window.agent.loadConfig) return;
+    window.agent.loadConfig().then(function(result){
+      updateSelectedAIProvider(result&&result.config?result.config.provider:"");
+    }).catch(function(){
+      updateSelectedAIProvider("");
+    });
+  }
   function render(){
     var key=(location.hash||"").replace("#","");
     var s=skills[key];
@@ -1193,6 +1471,7 @@ await page.getByTestId('place-order').click();
       var body=document.getElementById("skill-body"); body.classList.toggle("wide",key==="testing"||key==="self-heal"||key==="settings"); if(key==="testing"){ body.innerHTML=TESTING_HTML; initTesting(body); } else if(key==="self-heal"){ body.innerHTML=SELF_HEAL_HTML; initSelfHeal(body); } else if(key==="settings"){ body.innerHTML=window.SETTINGS_HTML; window.initSettings(body); } else { body.textContent=s.b; }
       document.title=s.t;
     } else { document.title="Home"; }
+    refreshSelectedAIProvider();
     window.scrollTo(0,0);
   }
   document.querySelectorAll(".card").forEach(function(c){

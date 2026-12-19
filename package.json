@@ -11,6 +11,7 @@
     "electron": "^45.8.2"
   },
   "dependencies": {
-    "@microsoft/copilot-sdk": "^2.0.16"
+    "@microsoft/copilot-sdk": "^2.0.16",
+    "@playwright/mcp": "^0.0.88"
   }
 }

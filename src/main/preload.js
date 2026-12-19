@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld("agent", {
   chooseFolder: () => ipcRenderer.invoke("dialog:folder"),
   listNetrc: (folder) => ipcRenderer.invoke("netrc:list", folder),
   openExternal: (url) => ipcRenderer.invoke("app:open-external", url),
+  openEvidenceReport: (file) => ipcRenderer.invoke("evidence:open-report", file),
+  previewEvidence: (file) => ipcRenderer.invoke("evidence:preview", file),
   generateTestCases: (payload) => ipcRenderer.invoke("ai:generate-test-cases", payload),
+  generateAutomations: (payload) => ipcRenderer.invoke("ai:generate-automations", payload),
   runTestCases: (payload) => ipcRenderer.invoke("ai:run-test-cases", payload),
 });

@@ -24,21 +24,21 @@
     '<button class="btn ghost" id="add-env" type="button">Add environment</button></section>' +
 
     '<section class="grp"><h2>Browser</h2>' +
-    '<p class="note">AI test runs currently use an isolated built-in browser. Password fields and saved login files are not used; run only against a non-production target you are authorized to test.</p>' +
-    '<div class="choices"><label class="opt"><input type="radio" name="bmode" value="bundled"> Built-in browser (most reliable)</label>' +
+    '<p class="note" id="browser-provider-note"></p>' +
+    '<div class="choices"><label class="opt"><input type="radio" name="bmode" value="bundled"> Isolated Chromium / built-in runner (recommended)</label>' +
     '<label class="opt"><input type="radio" name="bmode" value="chrome"> My installed Chrome (not supported for AI runs yet)</label></div>' +
     '<label class="opt"><input type="checkbox" id="headless"> Run without showing the browser window</label></section>' +
+
+    '<section class="grp"><h2>Automation</h2>' +
+    '<div class="row"><input class="inp" id="automation-path" type="text" readonly placeholder="No folder chosen">' +
+    '<button class="btn ghost" id="pick-automation" type="button">Choose folder</button></div>' +
+    '<p class="note">Generated Playwright Test files are saved here and are not run automatically. The target project needs @playwright/test installed to run them.</p></section>' +
 
     '<section class="grp"><h2>Evidence</h2>' +
     '<div class="row"><input class="inp" id="ev-path" type="text" readonly placeholder="No folder chosen">' +
     '<button class="btn ghost" id="pick-ev" type="button">Choose folder</button></div>' +
-    '<div class="choices">' +
-    '<label class="opt"><input type="checkbox" id="ev-video"> Record video</label>' +
-    '<label class="opt"><input type="checkbox" id="ev-shots"> Take screenshots</label>' +
-    '<label class="opt"><input type="checkbox" id="ev-har"> Capture API requests and responses</label>' +
-    '<label class="opt"><input type="checkbox" id="ev-trace"> Save a Playwright trace</label>' +
-    '<label class="opt"><input type="checkbox" id="ev-redact"> Remove passwords and tokens from API traffic before anything goes to Jira</label>' +
-    '</div></section>' +
+    '<div class="choices"><label class="opt"><input type="checkbox" id="ev-shots"> Capture a final-page screenshot</label></div>' +
+    '<p class="note">Every run creates a Markdown report. Video, HAR, and trace capture are not available yet.</p></section>' +
 
     '<div class="row"><button class="btn" id="save" type="button">Save settings</button></div>' +
     '<p class="msg" id="cfg-msg" role="status"></p>';
@@ -56,6 +56,9 @@
     function refreshProvider() {
       var p = cfg.provider, def = PROVIDERS[p];
       setMsg($("#prov-note"), def.note);
+      setMsg($("#browser-provider-note"), def.label+" test runs use "+(p==="copilot"
+        ?"Playwright MCP in a fresh isolated Chromium browser."
+        :"the built-in bounded browser runner.")+" Password fields and saved login files are not used. Run only against a non-production target you are authorized to test.");
       $("#model").value = cfg.models[p] || "";
       $("#key-row").hidden = !def.key;
       $("#key").value = pending[p] || "";
@@ -142,8 +145,7 @@
     }
 
     function bindChecks() {
-      var map = { "#headless": ["browser", "headless"], "#ev-video": ["evidence", "video"], "#ev-shots": ["evidence", "screenshots"],
-                  "#ev-har": ["evidence", "har"], "#ev-trace": ["evidence", "trace"], "#ev-redact": ["evidence", "redact"] };
+      var map = { "#headless": ["browser", "headless"], "#ev-shots": ["evidence", "screenshots"] };
       Object.keys(map).forEach(function (sel) {
         var el = $(sel), path = map[sel];
         el.checked = !!cfg[path[0]][path[1]];
@@ -154,6 +156,7 @@
         r.addEventListener("change", function () { if (r.checked) cfg.browser.mode = r.value; });
       });
       $("#ev-path").value = cfg.evidence.folder || "";
+      $("#automation-path").value = cfg.automation.directory || "";
     }
 
     window.agent.loadConfig().then(function (res) {
@@ -168,6 +171,9 @@
       $("#pick-ev").addEventListener("click", function () {
         window.agent.chooseFolder().then(function (p) { if (p) { cfg.evidence.folder = p; $("#ev-path").value = p; } });
       });
+      $("#pick-automation").addEventListener("click", function () {
+        window.agent.chooseFolder().then(function (p) { if (p) { cfg.automation.directory = p; $("#automation-path").value = p; } });
+      });
       $("#add-env").addEventListener("click", function () {
         cfg.platform.environments.push({ name: "", baseUrl: "", apiUrl: "", netrc: "" });
         renderEnvs();
@@ -178,7 +184,11 @@
         });
         if (bad.length) { setMsg(msg, "Addresses need to start with http:// or https://. Check the environments above."); return; }
         window.agent.saveConfig({ config: cfg, keys: pending }).then(function (r) {
-          if (r.ok) { pending = {}; hasKey = r.hasKey || {}; refreshProvider(); setMsg(msg, file ? "Settings saved to " + file : "Settings saved."); }
+          if (r.ok) {
+            pending = {}; hasKey = r.hasKey || {}; refreshProvider();
+            if (window.updateSelectedAIProvider) window.updateSelectedAIProvider(cfg.provider);
+            setMsg(msg, file ? "Settings saved to " + file : "Settings saved.");
+          }
           else { setMsg(msg, r.error || "Couldn't save the settings."); }
         }).catch(function () {
           setMsg(msg, "Couldn't save. Close the app completely and run npm start again so all four updated files load.");

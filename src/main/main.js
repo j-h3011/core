@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, safeStorage, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const { generateAutomations } = require("./ai-automation");
 const { generateTestCases } = require("./ai-generation");
 const { runTestCases } = require("./ai-execution");
 
@@ -9,7 +10,8 @@ const DEFAULTS = {
   models: { copilot: "", claude: "", gemini: "" },
   platform: { netrcFolder: "", environments: [] },
   browser: { mode: "bundled", headless: false },
-  evidence: { folder: "", video: true, screenshots: true, har: true, trace: false, redact: true },
+  automation: { directory: "" },
+  evidence: { folder: "", screenshots: true },
 };
 
 const cfgPath = () => path.join(app.getPath("userData"), "config.json");
@@ -31,6 +33,29 @@ function readRaw() {
   } catch {
     return {};
   }
+}
+
+function resolveEvidenceFile(targetPath, expectedExtension, config) {
+  if (typeof targetPath !== "string" || !targetPath || targetPath.length > 4096) return null;
+  const resolvedPath = path.resolve(targetPath);
+  if (path.extname(resolvedPath).toLowerCase() !== expectedExtension) return null;
+  const roots = [
+    config.evidence && config.evidence.folder,
+    path.join(app.getPath("userData"), "evidence"),
+  ].filter((folder) => typeof folder === "string" && folder);
+  for (const root of roots) {
+    try {
+      const realRoot = fs.realpathSync(path.resolve(root));
+      const realPath = fs.realpathSync(resolvedPath);
+      const relative = path.relative(realRoot, realPath);
+      if (!relative || relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) continue;
+      if (!fs.statSync(realPath).isFile()) continue;
+      return realPath;
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 const hasKeys = (secrets) => ({ claude: !!secrets.claude, gemini: !!secrets.gemini });
@@ -63,6 +88,31 @@ function aiProviderOptions(raw, config, action) {
 ipcMain.handle("config:load", () => {
   const raw = readRaw();
   return { config: merge(DEFAULTS, raw), hasKey: hasKeys(raw.secrets || {}), file: cfgPath() };
+});
+
+ipcMain.handle("evidence:preview", (_event, targetPath) => {
+  const config = merge(DEFAULTS, readRaw());
+  const file = resolveEvidenceFile(targetPath, ".png", config);
+  if (!file) return { ok: false, error: "That screenshot is unavailable." };
+  try {
+    if (fs.statSync(file).size > 12 * 1024 * 1024) return { ok: false, error: "That screenshot is too large to preview." };
+    const data = fs.readFileSync(file);
+    return { ok: true, dataUrl: `data:image/png;base64,${data.toString("base64")}` };
+  } catch {
+    return { ok: false, error: "Couldn't read that screenshot." };
+  }
+});
+
+ipcMain.handle("evidence:open-report", async (_event, targetPath) => {
+  const config = merge(DEFAULTS, readRaw());
+  const file = resolveEvidenceFile(targetPath, ".md", config);
+  if (!file) return { ok: false, error: "That Markdown report is unavailable." };
+  try {
+    const error = await shell.openPath(file);
+    return error ? { ok: false, error: "Couldn't open the Markdown report." } : { ok: true };
+  } catch {
+    return { ok: false, error: "Couldn't open the Markdown report." };
+  }
 });
 
 ipcMain.handle("app:open-external", async (_event, target) => {
@@ -113,6 +163,10 @@ ipcMain.handle("ai:run-test-cases", async (_event, payload) => {
       cases: payload && payload.cases,
       showBrowser: !config.browser.headless,
       aiOptions: providerOptions,
+      evidence: {
+        folder: config.evidence.folder || path.join(app.getPath("userData"), "evidence"),
+        screenshots: config.evidence.screenshots !== false,
+      },
     });
     const labels = { copilot: "GitHub Copilot", claude: "Claude", gemini: "Gemini" };
     return { ok: true, providerLabel: labels[providerOptions.provider], results };
@@ -120,6 +174,30 @@ ipcMain.handle("ai:run-test-cases", async (_event, payload) => {
     return {
       ok: false,
       error: error instanceof Error ? error.message : "AI test execution failed. Try again.",
+    };
+  }
+});
+
+ipcMain.handle("ai:generate-automations", async (_event, payload) => {
+  try {
+    if (!payload || payload.authorizationConfirmed !== true) {
+      return { ok: false, error: "Confirm that you are authorized to automate this non-production target." };
+    }
+    const raw = readRaw();
+    const config = merge(DEFAULTS, raw);
+    const providerOptions = aiProviderOptions(raw, config, "generating Playwright automation");
+    const result = await generateAutomations({
+      targetUrl: payload.targetUrl,
+      cases: payload.cases,
+      directory: config.automation.directory,
+      aiOptions: providerOptions,
+    });
+    const labels = { copilot: "GitHub Copilot", claude: "Claude", gemini: "Gemini" };
+    return { ok: true, providerLabel: labels[providerOptions.provider], ...result };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Playwright automation generation failed. Try again.",
     };
   }
 });
