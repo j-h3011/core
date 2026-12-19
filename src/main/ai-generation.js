@@ -172,11 +172,15 @@ async function openAIChat(options) {
   }
   let session;
   try {
-    session = await client.createSession({
+    const sessionOptions = {
       model,
       systemMessage: { mode: "replace", content: systemPrompt },
-      tools: { availableTools: [] },
-    });
+      tools: { availableTools: settings.availableTools || [] },
+    };
+    if (settings.workingDirectory) sessionOptions.workingDirectory = settings.workingDirectory;
+    if (settings.mcpServers) sessionOptions.mcp = { servers: settings.mcpServers };
+    if (settings.permissionHandler) sessionOptions.permissions = { onRequest: settings.permissionHandler };
+    session = await client.createSession(sessionOptions);
   } catch (error) {
     await client.stop();
     throw error;
